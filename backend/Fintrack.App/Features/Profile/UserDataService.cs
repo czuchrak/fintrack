@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Fintrack.App.Common;
+using Fintrack.App.Features.NetWorth;
 using Fintrack.App.Features.Profile.Models;
 using Fintrack.App.Models;
 using Fintrack.Database;
@@ -164,13 +165,14 @@ public partial class UserDataService(DatabaseContext context, ILogger<UserDataSe
             var match = PartHeaderRegex().Match(header);
             if (!match.Success)
             {
-                result.Errors.Add($"Nieprawidłowy format składnika: {header}. Oczekiwano 'Nazwa (Waluta|Typ)'.");
+                result.Errors.Add($"Nieprawidłowy format składnika: {header}. Oczekiwano 'Nazwa (Waluta|Typ)' lub 'Nazwa (Waluta|Typ|Ikona)'.");
                 return;
             }
 
             var name = UnescapeFormula(match.Groups[1].Value.Trim());
             var currency = match.Groups[2].Value.Trim();
             var type = match.Groups[3].Value.Trim();
+            var icon = match.Groups[4].Success ? match.Groups[4].Value.Trim() : null;
 
             if (string.IsNullOrEmpty(name) || name.Length > MaxNameLength)
             {
@@ -182,6 +184,12 @@ public partial class UserDataService(DatabaseContext context, ILogger<UserDataSe
             {
                 result.Errors.Add(
                     $"Nieprawidłowy typ składnika: {type}: {header}. Użyj 'asset' (aktywo) lub 'liability' (zobowiązanie).");
+                return;
+            }
+
+            if (icon != null && !Regex.IsMatch(icon, NetWorthPartModelValidator.IconPattern))
+            {
+                result.Errors.Add($"Nieprawidłowa ikona składnika: {icon}: {header}.");
                 return;
             }
 
@@ -200,7 +208,8 @@ public partial class UserDataService(DatabaseContext context, ILogger<UserDataSe
                 Type = type,
                 UserId = import.UserId,
                 Order = i,
-                IsVisible = true
+                IsVisible = true,
+                Icon = icon
             });
         }
 
@@ -369,7 +378,8 @@ public partial class UserDataService(DatabaseContext context, ILogger<UserDataSe
         if (parts.Count == 0) return;
 
         var headers = new List<string> { "Date" };
-        headers.AddRange(parts.Select(p => Escape($"{EscapeFormula(p.Name)} ({p.Currency}|{p.Type})")));
+        headers.AddRange(parts.Select(p =>
+            Escape($"{EscapeFormula(p.Name)} ({p.Currency}|{p.Type}{(p.Icon == null ? "" : $"|{p.Icon}")})")));
         sb.AppendLine(string.Join(",", headers));
 
         var entries = await context.NetWorthEntries
@@ -494,7 +504,7 @@ public partial class UserDataService(DatabaseContext context, ILogger<UserDataSe
         return values;
     }
 
-    [GeneratedRegex(@"(.*) \((.*)\|(.*)\)")]
+    [GeneratedRegex(@"^(.*) \(([^|()]*)\|([^|()]*)(?:\|([^|()]*))?\)$")]
     private static partial Regex PartHeaderRegex();
 
     private sealed class LineReader(List<string> lines)

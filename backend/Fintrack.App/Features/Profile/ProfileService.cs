@@ -22,6 +22,7 @@ public interface IProfileService
     Task MarkNotificationAsReadAsync(string userId, Guid notificationId,
         CancellationToken cancellationToken = default);
     Task SetSettingAsync(string userId, string name, bool value, CancellationToken cancellationToken = default);
+    Task SetLanguageAsync(string userId, string language, CancellationToken cancellationToken = default);
     Task SetMailVerificationSentAsync(string userId, CancellationToken cancellationToken = default);
 }
 
@@ -53,6 +54,7 @@ public class ProfileService(
                 .ToList(),
             MailVerificationSent = user.VerificationMailSent?.AddMinutes(5) > DateTime.Now,
             Currency = user.Currency,
+            Language = user.Language,
             UserSettings = new UserSettingsModel
             {
                 NewMonthEmailEnabled = user.NewMonthEmailEnabled,
@@ -127,6 +129,22 @@ public class ProfileService(
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public static readonly string[] Languages = ["pl", "en"];
+
+    public async Task SetLanguageAsync(string userId, string language,
+        CancellationToken cancellationToken = default)
+    {
+        if (language == null || !Languages.Contains(language))
+            throw new ValidationException([
+                new ValidationFailure(nameof(language), $"Language must be one of: {string.Join(", ", Languages)}.")
+            ]);
+
+        var user = await GetUser(userId, cancellationToken);
+        user.Language = language;
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task SetMailVerificationSentAsync(string userId, CancellationToken cancellationToken = default)
     {
         var user = await GetUser(userId, cancellationToken);
@@ -173,7 +191,8 @@ public class ProfileService(
                 CreationDate = DateTime.Now,
                 NewMonthEmailEnabled = true,
                 NewsEmailEnabled = true,
-                Currency = "PLN"
+                Currency = "PLN",
+                Language = User.DefaultLanguage
             });
 
             await context.SaveChangesAsync(cancellationToken);

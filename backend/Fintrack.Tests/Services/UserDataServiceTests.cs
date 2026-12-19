@@ -204,6 +204,53 @@ public class UserDataServiceTests : TestBase
     }
 
     [Fact]
+    public async Task ExportAndImport_KeepPartIcons_AndStillAcceptHeadersWithoutIcon()
+    {
+        await SeedReferenceDataAsync();
+        await using (var seed = CreateContext())
+        {
+            seed.NetWorthParts.AddRange(
+                new NetWorthPart
+                {
+                    Id = Guid.NewGuid(), Name = "Car (old)", Currency = "USD", Type = "asset", UserId = UserId, Order = 1,
+                    Icon = "car"
+                },
+                new NetWorthPart
+                {
+                    Id = Guid.NewGuid(), Name = "Card", Currency = "USD", Type = "liability", UserId = UserId,
+                    Order = 2
+                });
+            await seed.SaveChangesAsync();
+        }
+
+        await using var context = CreateContext();
+        var csv = Encoding.UTF8.GetString((await CreateService(context).ExportAsync(UserId)).Content);
+        csv.Should().Contain("Date,Car (old) (USD|asset|car),Card (USD|liability)");
+
+        var withEntry = csv.Replace("Date,Car (old) (USD|asset|car),Card (USD|liability)",
+            "Date,Car (old) (USD|asset|car),Card (USD|liability)\n2023-01-31,100,50");
+        var result = await CreateService(context).ImportAsync(UserId, Encoding.UTF8.GetBytes(withEntry));
+        result.Errors.Should().BeEmpty();
+
+        await using var verify = CreateContext();
+        var parts = await verify.NetWorthParts.Where(x => x.UserId == UserId).OrderBy(x => x.Order).ToListAsync();
+        parts.Select(x => $"{x.Name}|{x.Currency}|{x.Type}|{x.Icon}").Should()
+            .Equal("Car (old)|USD|asset|car", "Card|USD|liability|");
+    }
+
+    [Fact]
+    public async Task ImportAsync_RejectsInvalidPartIcon()
+    {
+        await SeedReferenceDataAsync();
+        await using var context = CreateContext();
+        var csv = CsvContent.Replace("Checking Account (USD|asset)", "Checking Account (USD|asset|Not Valid!)");
+
+        var result = await CreateService(context).ImportAsync(UserId, Encoding.UTF8.GetBytes(csv));
+
+        result.Errors.Should().Contain(x => x.Contains("Nieprawidłowa ikona"));
+    }
+
+    [Fact]
     public async Task ExportAsync_EscapesFormulas_AndImportRestoresOriginalValues()
     {
         await SeedReferenceDataAsync();

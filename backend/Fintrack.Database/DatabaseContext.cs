@@ -31,6 +31,7 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
         modelBuilder.Entity<Log>().HasKey(x => x.Id);
         modelBuilder.Entity<Setting>().HasKey(x => x.Name);
         modelBuilder.Entity<User>().HasKey(x => x.Id);
+        modelBuilder.Entity<User>().Property(x => x.Language).HasDefaultValue(User.DefaultLanguage);
         modelBuilder.Entity<Currency>().HasKey(x => x.Code);
         modelBuilder.Entity<ExchangeRate>().HasKey(x => new { x.Date, x.Currency });
         modelBuilder.Entity<Notification>().Property(x => x.Id).HasDefaultValueSql("NEWID()");
