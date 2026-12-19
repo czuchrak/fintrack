@@ -37,7 +37,11 @@ public sealed class NetWorthPartModelValidator : AbstractValidator<NetWorthPartM
             .Must(x => Types.Contains(x, StringComparer.OrdinalIgnoreCase))
             .WithMessage("Type must be 'asset' or 'liability'.");
         RuleFor(x => x.Currency).NotEmpty().Length(3);
+        RuleFor(x => x.Icon).Matches(IconPattern).WithMessage("Invalid icon.").When(x => x.Icon != null);
     }
+
+    /// <summary>Icon keys are kebab-case identifiers owned by the frontend, e.g. "piggy-bank".</summary>
+    public const string IconPattern = "^[a-z][a-z0-9-]{0,29}$";
 }
 
 public sealed class NetWorthGoalModelValidator : AbstractValidator<NetWorthGoalModel>

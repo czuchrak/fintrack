@@ -60,6 +60,27 @@ public class ApiSecurityTests
     }
 
     [Fact]
+    public async Task UserLanguageAndPartIcon_RoundTripThroughApi()
+    {
+        await using var factory = await CreateFactoryAsync();
+        var client = factory.CreateClientFor(ApiFactory.UserId);
+
+        (await client.GetFromJsonAsync<JsonElement>("api/user")).GetProperty("language").GetString().Should().Be("pl");
+        (await client.PostAsync("api/user/language?value=en", null)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await client.GetFromJsonAsync<JsonElement>("api/user")).GetProperty("language").GetString().Should().Be("en");
+        (await client.PostAsync("api/user/language?value=de", null)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await factory.CreateAnonymousClient().PostAsync("api/user/language?value=en", null)).StatusCode
+            .Should().Be(HttpStatusCode.Unauthorized);
+
+        var part = new { name = "MINI", type = "asset", currency = "PLN", isVisible = true, order = 1, icon = "car" };
+        (await client.PostAsJsonAsync("api/networthpart", part)).StatusCode.Should().Be(HttpStatusCode.OK);
+        var parts = (await client.GetFromJsonAsync<JsonElement>("api/networth")).GetProperty("parts").EnumerateArray();
+        parts.Should().Contain(x => x.GetProperty("name").GetString() == "MINI" && x.GetProperty("icon").GetString() == "car");
+        (await client.PostAsJsonAsync("api/networthpart", new { name = "X", type = "asset", currency = "PLN", icon = "Bad Icon" }))
+            .StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task UnverifiedUser_CanAccessFinancialData_WhenVerificationIsDisabled()
     {
         await using var factory = await CreateFactoryAsync(f => f.Settings["Auth:RequireVerifiedEmail"] = "false");

@@ -120,7 +120,8 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
             Order = order,
             Type = model.Type,
             UserId = userId,
-            Currency = model.Currency
+            Currency = model.Currency,
+            Icon = model.Icon
         });
 
         await context.SaveChangesAsync(cancellationToken);
@@ -138,6 +139,7 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
         netWorthPart.Name = model.Name;
         netWorthPart.Type = model.Type;
         netWorthPart.IsVisible = model.IsVisible;
+        netWorthPart.Icon = model.Icon;
 
         await context.SaveChangesAsync(cancellationToken);
     }
@@ -293,7 +295,8 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
                 IsVisible = x.IsVisible,
                 Order = x.Order,
                 Type = x.Type,
-                Currency = x.Currency
+                Currency = x.Currency,
+                Icon = x.Icon
             })
             .OrderBy(x => x.Order)
             .ToListAsync(cancellationToken);

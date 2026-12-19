@@ -38,6 +38,7 @@ public class ProfileServiceTests : TestBase
         result.Currencies.Should().HaveCountGreaterThan(0);
         result.Properties.Should().NotBeNull();
         result.UserSettings.NewsEmailEnabled.Should().BeTrue();
+        result.Language.Should().Be("pl");
         (await context.Users.SingleAsync(x => x.Id == "new-user-id")).Email.Should().Be("new@example.com");
     }
 
@@ -172,6 +173,27 @@ public class ProfileServiceTests : TestBase
 
         await FluentActions.Awaiting(() => service.SetSettingAsync(UserId, "Currency", true))
             .Should().ThrowAsync<ValidationException>();
+    }
+
+    [Fact]
+    public async Task SetLanguageAsync_StoresSupportedLanguage_AndRejectsOthers()
+    {
+        await using var context = CreateContext();
+        var service = CreateService(context);
+
+        (await service.GetOrCreateUserAsync(UserId, "test@example.com")).Language.Should().Be("pl");
+
+        await service.SetLanguageAsync(UserId, "en");
+        (await context.Users.SingleAsync(x => x.Id == UserId)).Language.Should().Be("en");
+        (await service.GetOrCreateUserAsync(UserId, "test@example.com")).Language.Should().Be("en");
+
+        foreach (var invalid in new[] { null, "", "de", "EN", "english" })
+            await FluentActions.Awaiting(() => service.SetLanguageAsync(UserId, invalid))
+                .Should().ThrowAsync<ValidationException>();
+        (await context.Users.SingleAsync(x => x.Id == UserId)).Language.Should().Be("en");
+
+        await FluentActions.Awaiting(() => service.SetLanguageAsync("unknown", "pl"))
+            .Should().ThrowAsync<NotFoundException>();
     }
 
     [Fact]

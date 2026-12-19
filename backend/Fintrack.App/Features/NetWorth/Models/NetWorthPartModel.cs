@@ -15,4 +15,7 @@ public class NetWorthPartModel
     [Required] public int Order { get; set; }
 
     [Required] public string Currency { get; set; }
+
+    /// <summary>Icon key chosen in the UI; null means the UI picks one.</summary>
+    public string Icon { get; set; }
 }

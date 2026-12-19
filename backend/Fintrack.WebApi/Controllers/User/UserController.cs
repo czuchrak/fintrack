@@ -49,6 +49,13 @@ public class UserController(IProfileService profileService, IUserDataService use
     }
 
     [HttpPost]
+    [Route("language")]
+    public async Task Language(string value, CancellationToken cancellationToken)
+    {
+        await profileService.SetLanguageAsync(UserId, value, cancellationToken);
+    }
+
+    [HttpPost]
     [Route("mailVerificationSent")]
     public async Task SetMailVerificationSent(CancellationToken cancellationToken)
     {

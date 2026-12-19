@@ -17,6 +17,8 @@ public class UserModel
     public IEnumerable<string> Currencies { get; set; }
 
     public string Currency { get; set; }
+
+    public string Language { get; set; }
 }
 
 public class UserNotificationModel

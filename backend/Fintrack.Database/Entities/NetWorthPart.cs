@@ -16,6 +16,8 @@ public class NetWorthPart : BaseEntity
 
     public int Order { get; set; }
 
+    [MaxLength(30)] public string Icon { get; set; }
+
     public virtual ICollection<NetWorthEntryPart> EntryParts { get; set; }
 
     public virtual ICollection<NetWorthGoalPart> GoalParts { get; set; }

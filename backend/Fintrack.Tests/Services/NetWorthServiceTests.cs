@@ -224,6 +224,52 @@ public class NetWorthServiceTests : TestBase
     }
 
     [Fact]
+    public async Task PartIcon_IsStoredUpdatedClearedAndReturned()
+    {
+        await InitializeAsync();
+        await using var context = CreateContext();
+        var service = new NetWorthService(context);
+
+        await service.AddPartAsync(UserId, new NetWorthPartModel
+        {
+            Name = "Car", Type = "asset", Currency = "PLN", IsVisible = true, Icon = "car"
+        });
+        var id = (await context.NetWorthParts.SingleAsync(x => x.Name == "Car")).Id;
+        (await service.GetAsync(UserId)).Parts.Single(x => x.Id == id).Icon.Should().Be("car");
+
+        await service.UpdatePartAsync(UserId, new NetWorthPartModel
+        {
+            Id = id, Name = "Car", Type = "asset", Currency = "PLN", IsVisible = true, Icon = "piggy-bank"
+        });
+        (await context.NetWorthParts.SingleAsync(x => x.Id == id)).Icon.Should().Be("piggy-bank");
+
+        await service.UpdatePartAsync(UserId, new NetWorthPartModel
+        {
+            Id = id, Name = "Car", Type = "asset", Currency = "PLN", IsVisible = true, Icon = null
+        });
+        (await context.NetWorthParts.SingleAsync(x => x.Id == id)).Icon.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Car")]
+    [InlineData("1car")]
+    [InlineData("car icon")]
+    [InlineData("<script>")]
+    [InlineData("a-very-long-icon-name-over-thirty")]
+    public async Task AddPartAsync_RejectsInvalidIcon(string icon)
+    {
+        await using var context = CreateContext();
+
+        var act = () => new NetWorthService(context).AddPartAsync(UserId, new NetWorthPartModel
+        {
+            Name = "Car", Type = "asset", Currency = "PLN", Icon = icon
+        });
+
+        await act.Should().ThrowAsync<ValidationException>();
+    }
+
+    [Fact]
     public async Task AddPartAsync_StartsOrderAtOne_ForFirstPart()
     {
         await using var context = CreateContext();

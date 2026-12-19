@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fintrack — propozycja redesignu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--radius:18px;--font:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+[data-theme=dark]{--bg:#0a0c10;--glow1:rgba(124,108,255,.16);--glow2:rgba(47,211,159,.08);--panel:rgba(21,24,32,.72);--panel-solid:#151820;--panel-2:#1c202b;--border:rgba(255,255,255,.06);--border-strong:rgba(255,255,255,.12);--text:#eef0f5;--muted:#8a92a6;--faint:#596174;--accent:#8b7bff;--accent-2:#b2a6ff;--pos:#2fd39f;--neg:#ff6b81;--warn:#f7c260;--shadow:0 1px 0 rgba(255,255,255,.035) inset,0 24px 48px -24px rgba(0,0,0,.7)}
+[data-theme=light]{--bg:#f4f5f9;--glow1:rgba(124,108,255,.12);--glow2:rgba(47,211,159,.08);--panel:rgba(255,255,255,.88);--panel-solid:#ffffff;--panel-2:#eef0f6;--border:rgba(15,23,42,.07);--border-strong:rgba(15,23,42,.14);--text:#0f1422;--muted:#5d667a;--faint:#9aa2b3;--accent:#6a58f5;--accent-2:#8b7bff;--pos:#0c9f73;--neg:#e5485f;--warn:#c98512;--shadow:0 1px 2px rgba(15,23,42,.04),0 16px 36px -20px rgba(15,23,42,.22)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);background:var(--bg);background-image:radial-gradient(1100px 600px at 8% -12%,var(--glow1),transparent 60%),radial-gradient(900px 520px at 100% -5%,var(--glow2),transparent 60%);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased;font-size:14px;letter-spacing:-.006em;transition:background-color .35s var(--ease),color .35s var(--ease)}
+svg.lucide{width:18px;height:18px;stroke-width:1.8;flex:none}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.02em}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .pos{color:var(--pos)} .neg{color:var(--neg)}
+a{color:inherit}
+button{font:inherit}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:252px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:18px 14px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--panel-solid) 55%,transparent);backdrop-filter:blur(24px);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px;font-weight:700;font-size:17px;letter-spacing:-.03em}
+.brand-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:conic-gradient(from 210deg,var(--accent),var(--pos),var(--accent));color:#fff;box-shadow:0 8px 20px -8px var(--accent)}
+.brand-mark svg{width:16px;height:16px;stroke-width:2.4}
+.brand small{font-weight:500;color:var(--faint);font-size:11px;margin-left:auto;border:1px solid var(--border-strong);padding:2px 6px;border-radius:6px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--faint);padding:16px 12px 6px;font-weight:600}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:11px;color:var(--muted);text-decoration:none;font-weight:500;transition:background .2s,color .2s;position:relative}
+.nav a:hover{background:var(--panel-2);color:var(--text)}
+.nav a.active{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--text)}
+.nav a.active svg{color:var(--accent)}
+.nav a .pill{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--panel-2);color:var(--muted)}
+.nav a .dot{width:8px;height:8px;border-radius:50%;margin-left:auto}
+.sidebar-foot{margin-top:auto;padding-top:14px}
+.user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:13px;border:1px solid var(--border);background:var(--panel)}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:linear-gradient(135deg,var(--accent),var(--pos));color:#fff}
+main{min-width:0}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 32px;backdrop-filter:blur(18px) saturate(1.4);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--border)}
+.search-btn{flex:1;max-width:440px;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:border-color .2s}
+.search-btn:hover{border-color:var(--border-strong)}
+.search-btn span{flex:1;text-align:left}
+kbd{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:6px;border:1px solid var(--border-strong);background:var(--panel-2);color:var(--muted)}
+.spacer{flex:1}
+.icon-btn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;position:relative;transition:color .2s,border-color .2s,transform .15s}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn .badge{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--neg);box-shadow:0 0 0 2px var(--panel-solid)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:11px;border:1px solid var(--border-strong);background:var(--panel);color:var(--text);font-weight:550;cursor:pointer;transition:transform .15s,filter .2s,background .2s;white-space:nowrap;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;box-shadow:0 10px 24px -10px var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.content{padding:28px 32px 80px;max-width:1440px;margin:0 auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.eyebrow{color:var(--muted);font-size:12.5px;font-weight:500;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+h1{font-size:30px;letter-spacing:-.035em;margin:0;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+
+/* ---------- cards ---------- */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;backdrop-filter:blur(14px);animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms);min-width:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.995)}}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.card-title{font-weight:600;font-size:15px;letter-spacing:-.015em;display:flex;align-items:center;gap:8px}
+.card-title svg{color:var(--muted);width:16px;height:16px}
+.card-sub{color:var(--muted);font-size:12.5px;margin-top:3px}
+.seg{display:inline-flex;padding:3px;background:var(--panel-2);border:1px solid var(--border);border-radius:11px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:550;padding:6px 11px;border-radius:8px;cursor:pointer;transition:background .25s var(--ease),color .2s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--panel-solid);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 1px var(--border)}
+.delta{display:inline-flex;align-items:center;gap:3px;font-weight:600;font-size:12.5px;padding:3px 8px 3px 6px;border-radius:999px;white-space:nowrap}
+.delta svg{width:14px;height:14px;stroke-width:2.2}
+.delta.good{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent)}
+.delta.bad{color:var(--neg);background:color-mix(in srgb,var(--neg) 13%,transparent)}
+.delta.flat{color:var(--muted);background:var(--panel-2)}
+.chart{width:100%}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:24px}
+.hero::after{content:"";position:absolute;inset:auto -20% -60% 30%;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 22%,transparent),transparent);pointer-events:none}
+.hero .big{font-size:54px;font-weight:600;letter-spacing:-.05em;line-height:1.05;margin:6px 0 10px}
+.hero .big .cur{font-size:24px;color:var(--muted);margin-left:6px;letter-spacing:-.02em}
+.periods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+.period{padding:10px 12px;border-radius:13px;background:color-mix(in srgb,var(--panel-2) 70%,transparent);border:1px solid var(--border)}
+.period .lbl{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.period .v{font-weight:600;font-size:13.5px}
+.period .p{font-size:11.5px;margin-top:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kpi{padding:18px}
+.kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px}
+.kpi .ic svg{width:17px;height:17px}
+.kpi .lbl{color:var(--muted);font-size:12.5px;font-weight:500}
+.kpi .v{font-size:24px;font-weight:600;letter-spacing:-.04em;margin:4px 0 8px}
+.kpi .sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.meter{height:6px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin:2px 0 8px}
+.meter > i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0;transition:width 1.1s var(--ease)}
+
+.banner{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;margin-bottom:16px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),transparent);animation:rise .5s var(--ease) both}
+.banner .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-2)}
+.banner b{font-weight:600}
+.banner .t{flex:1}
+
+/* lists */
+.legend-list{display:flex;flex-direction:column;gap:2px}
+.li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 44px;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;transition:background .2s}
+.li:hover{background:var(--panel-2)}
+.sw{width:10px;height:10px;border-radius:3px}
+.li .share{font-size:12px;color:var(--muted);text-align:right}
+.li > span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alloc{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center}
+.scrub{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.scrub input{flex:1}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:999px;background:var(--panel-2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent);cursor:grab}
+.stackbar{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;margin:10px 0 8px}
+.stackbar i{display:block;height:100%;transition:flex-grow .6s var(--ease)}
+
+.goal{padding:14px;border-radius:14px;border:1px solid var(--border);background:color-mix(in srgb,var(--panel-2) 55%,transparent)}
+.goal + .goal{margin-top:10px}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.goal-name{font-weight:600}
+.goal .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.goal .meta .lbl{font-size:11.5px;color:var(--muted)}
+.goal .meta .v{font-weight:600;margin-top:2px}
+.progress{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin-top:12px;position:relative}
+.progress > i{position:absolute;inset:0 auto 0 0;border-radius:inherit;width:0;transition:width 1.2s var(--ease)}
+.status{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.status.ok{color:var(--pos);background:color-mix(in srgb,var(--pos) 13%,transparent)}
+.status.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
+.insight{display:flex;gap:12px;padding:12px 4px;border-bottom:1px dashed var(--border)}
+.insight:last-child{border-bottom:0}
+.insight .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.insight .ic svg{width:16px;height:16px}
+.insight p{margin:0;line-height:1.45;color:var(--muted)}
+.insight p b{color:var(--text);font-weight:600}
+
+/* tables */
+.table-wrap{overflow:auto;border-radius:14px;border:1px solid var(--border);max-height:70vh}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th{position:sticky;top:0;z-index:2;background:var(--panel-solid);text-align:right;font-weight:550;color:var(--muted);font-size:12px;padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--panel-solid)}
+th:first-child{z-index:3}
+td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover td{background:var(--panel-2)}
+td .sub{display:block;font-size:11px;color:var(--faint)}
+td.total{font-weight:600}
+.simple td,.simple th{position:static;background:transparent}
+.simple tbody tr{cursor:default}
+.simple th:first-child,.simple td:first-child{position:static;background:transparent}
+
+/* property */
+.bars .row{display:grid;grid-template-columns:140px 1fr 110px;gap:12px;align-items:center;padding:7px 0}
+.bars .track{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden}
+.bars .track i{display:block;height:100%;border-radius:inherit;width:0;transition:width 1s var(--ease)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:var(--panel);color:var(--muted);padding:6px 11px;border-radius:999px;font-size:12.5px;cursor:pointer;transition:.2s}
+.chip.on{color:var(--text);border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.input{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--panel-solid);color:var(--muted)}
+.input input{border:0;outline:0;background:transparent;color:var(--text);font:inherit;width:100%}
+.input:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.tx-group{margin-top:14px}
+.tx-group h4{display:flex;justify-content:space-between;margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:550;padding:0 6px}
+.tx-group h4 span:first-child{text-transform:capitalize}
+.tx{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:9px 6px;border-radius:12px;transition:background .15s;cursor:pointer}
+.tx:hover{background:var(--panel-2)}
+.tx .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center}
+.tx .ic svg{width:16px;height:16px}
+.tx .d{font-size:12px;color:var(--muted)}
+.tx-scroll{max-height:560px;overflow:auto;margin:0 -6px;padding:0 6px}
+.prop-card{display:block;text-decoration:none;cursor:pointer;transition:transform .25s var(--ease),border-color .2s}
+.prop-card:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+
+.part{display:grid;grid-template-columns:20px 36px 1fr auto 120px;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--border);background:color-mix(in srgb,var(--panel-2) 45%,transparent)}
+.part + .part{margin-top:8px}
+.part .grip{color:var(--faint);cursor:grab}
+.part .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid var(--border-strong);color:var(--muted);font-family:var(--mono)}
+
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(5,6,10,.5);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
+.overlay.open{opacity:1;pointer-events:auto}
+.cmdk{position:fixed;left:50%;top:14vh;z-index:90;width:min(620px,92vw);transform:translate(-50%,-8px) scale(.98);opacity:0;pointer-events:none;transition:transform .25s var(--ease),opacity .2s;background:var(--panel-solid);border:1px solid var(--border-strong);border-radius:18px;box-shadow:0 40px 80px -20px rgba(0,0,0,.6);overflow:hidden}
+.cmdk.open{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.cmdk-input{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);color:var(--muted)}
+.cmdk-input input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:16px}
+.cmdk-list{max-height:380px;overflow:auto;padding:8px}
+.cmdk-group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding:10px 10px 6px;font-weight:600}
+.cmdk-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.cmdk-item.sel{background:var(--panel-2);color:var(--text)}
+.cmdk-item .hint{margin-left:auto;font-size:12px;color:var(--faint)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(460px,100vw);background:var(--panel-solid);border-left:1px solid var(--border-strong);box-shadow:-30px 0 80px -30px rgba(0,0,0,.6);transform:translateX(104%);transition:transform .38s var(--ease);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-head{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start}
+.drawer-body{padding:18px 22px;overflow:auto;flex:1}
+.drawer-foot{padding:16px 22px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--panel-2) 50%,transparent)}
+.field{margin-bottom:12px}
+.field label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.field .input input{text-align:right;font-family:var(--mono)}
+.hint-box{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--panel-2);color:var(--muted);font-size:12.5px;margin-bottom:16px;line-height:1.45}
+.popover{position:absolute;top:calc(100% + 8px);right:0;width:340px;background:var(--panel-solid);border:1px solid var(--border-strong);border-radius:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);padding:8px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:.2s var(--ease);z-index:50;text-align:left;cursor:default}
+.popover.open{opacity:1;transform:none;pointer-events:auto}
+.notif{display:flex;gap:10px;padding:10px;border-radius:10px;color:var(--muted);font-size:13px;line-height:1.4}
+.notif.unread{color:var(--text);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;z-index:100;background:var(--text);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:550;display:flex;gap:8px;align-items:center;transition:.3s var(--ease);box-shadow:0 20px 40px -10px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* proposal */
+.cmp{display:grid;grid-template-columns:1fr 24px 1.2fr;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px dashed var(--border)}
+.cmp:last-child{border-bottom:0}
+.cmp .old{color:var(--faint);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--neg) 60%,transparent)}
+.cmp .new b{display:block}
+.cmp .new span{color:var(--muted);font-size:12.5px}
+.prose p,.prose li{color:var(--muted);line-height:1.6}
+.prose b{color:var(--text)}
+.prose ul{padding-left:18px;margin:8px 0}
+
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px dashed var(--border)}
+.card-head + .setting-row{border-top:0;padding-top:4px}
+.switch{width:42px;height:24px;border-radius:999px;border:1px solid var(--border-strong);background:var(--panel-2);position:relative;cursor:pointer;transition:background .25s var(--ease)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:left .25s var(--ease),background .25s}
+.switch.on{background:var(--accent);border-color:transparent}.switch.on::after{left:20px;background:#fff}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--border-strong);background:var(--panel-solid);color:var(--text);cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s,transform .15s}
+.lang-opt:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--border-strong))}.lang-opt:active{transform:scale(.98)}
+.lang-opt.on{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.lang-opt > span:nth-child(2){display:flex;flex-direction:column;gap:2px;font-size:12.5px;flex:1}.lang-opt b{font-size:14px;font-weight:600}
+.lang-code{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;letter-spacing:.04em;background:var(--panel-2);color:var(--muted)}
+.lang-opt.on .lang-code{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-2)}
+.lang-check{color:var(--accent)}
+.bottom-nav{display:none}
+@media (max-width:1180px){.s3,.s4,.s5,.s7,.s8{grid-column:span 6}.periods{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}.sidebar{display:none}
+  .topbar{padding:10px 16px}.content{padding:18px 16px 110px}
+  .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+  .hero .big{font-size:40px}.kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .alloc{grid-template-columns:1fr}
+  .topbar .btn.primary span,.search-btn span,.search-btn kbd{display:none}.search-btn{flex:0;max-width:none}
+  .bottom-nav{display:flex;position:fixed;bottom:12px;left:12px;right:12px;z-index:40;justify-content:space-around;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--panel-solid) 85%,transparent);backdrop-filter:blur(20px);border:1px solid var(--border-strong);box-shadow:var(--shadow)}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:12px}
+  .bottom-nav a.active{color:var(--accent)}
+  .part{grid-template-columns:36px 1fr auto}.part .grip,.part .spark{display:none}
+  .bars .row{grid-template-columns:110px 1fr 90px}
+  .lang-grid{grid-template-columns:1fr}.setting-row{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main>
+    <header class="topbar">
+      <button class="search-btn" data-action="cmdk"><i data-lucide="search"></i><span data-i18n="search">Szukaj lub przejdź do…</span><kbd>⌘K</kbd></button>
+      <div class="spacer"></div>
+      <div style="position:relative">
+        <button class="icon-btn" data-action="notif" data-i18n-title="notifications" title="Powiadomienia"><i data-lucide="bell"></i><span class="badge" id="notif-badge"></span></button>
+        <div class="popover" id="notif-pop"></div>
+      </div>
+      <button class="icon-btn" data-action="theme" data-i18n-title="theme" title="Motyw"><i data-lucide="sun-moon"></i></button>
+      <button class="btn primary" data-action="add-entry"><i data-lucide="plus"></i><span data-i18n="newEntry">Nowy wpis</span></button>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottom-nav"></nav>
+
+<div class="overlay" id="overlay" data-action="close-all"></div>
+<div class="cmdk" id="cmdk">
+  <div class="cmdk-input"><i data-lucide="search"></i><input id="cmdk-q" data-i18n-ph="cmdkPh" placeholder="Wpisz polecenie lub nazwę…" autocomplete="off" /><kbd>esc</kbd></div>
+  <div class="cmdk-list" id="cmdk-list"></div>
+</div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"><i data-lucide="check-circle-2"></i><span></span></div>
+
+<script id="demo-data" type="application/json">{"netWorth":{"parts":[{"id":"b4e19420-851c-4e44-b40d-09fec99eb231","name":"Gotówka","type":"asset","isVisible":true,"order":1,"currency":"PLN"},{"id":"52c952c2-0cff-4cb9-bbe6-887ed052ee39","name":"Inwestycje","type":"asset","isVisible":true,"order":2,"currency":"PLN"},{"id":"9f28846b-f34d-4766-8a72-383254c54751","name":"Samochód","type":"asset","isVisible":true,"order":3,"currency":"PLN"},{"id":"82ce2911-5b82-491c-a75c-af82cdf3abe5","name":"Mieszkanie","type":"asset","isVisible":true,"order":4,"currency":"PLN"},{"id":"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c","name":"Oszczędności","type":"asset","isVisible":true,"order":5,"currency":"USD"},{"id":"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0","name":"Karta kredytowa","type":"liability","isVisible":true,"order":6,"currency":"PLN"},{"id":"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46","name":"Kredyt hipoteczny","type":"liability","isVisible":true,"order":7,"currency":"PLN"},{"id":"089dd540-244d-4978-a786-27990e0fdcc4","name":"Pożyczka od brata","type":"liability","isVisible":false,"order":8,"currency":"PLN"}],"entries":[{"id":"2a321958-c051-4f8a-bf1b-076c5bb1fabb","date":"2022-09-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":7999.12,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":164005.34,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1511.55,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":14423.98,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000,"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c":1400},"exchangeRateDate":"2022-09-01T00:00:00"},{"id":"218771fa-b239-4d89-9d8e-096fcf24edb7","date":"2021-05-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":23589.1,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":193154.67,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1381.38,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":9008.91,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-04-30T00:00:00"},{"id":"83bbdd81-2092-48da-9595-0a96bd8f0c01","date":"2021-07-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":14106.66,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":182222.43,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1341.9,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":9612.33,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-07-01T00:00:00"},{"id":"c37a96bc-049a-4adb-aae4-0b7d02bcf868","date":"2022-03-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":14000.99,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":178340.1,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1450.41,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":11298.12,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000},"exchangeRateDate":"2022-03-01T00:00:00"},{"id":"1a9258b2-8062-4d8c-9e43-14a130332c29","date":"2022-01-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":12452.9,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":179401.17,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1423.12,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":11402.94,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000},"exchangeRateDate":"2021-12-31T00:00:00"},{"id":"0e47a979-daab-48ea-bd2e-390106151449","date":"2022-05-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":18811.29,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":176751.22,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1212.09,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":11322.3,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000,"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c":1000},"exchangeRateDate":"2022-04-29T00:00:00"},{"id":"ac31fe38-0703-42e4-9839-42ffc075ca63","date":"2020-09-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":22500.12,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":196837.41,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1109.28,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":7910.3,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-09-01T00:00:00"},{"id":"05e2e146-7b68-4c91-b1aa-525c7fdd525c","date":"2022-07-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":19133.01,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":175211.02,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1611.11,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":12610.23,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000,"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c":1200},"exchangeRateDate":"2022-07-01T00:00:00"},{"id":"36d44e05-9e85-4745-9dbf-5bd035bdf659","date":"2022-02-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":13300.21,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":178830.25,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1602.22,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10898.1,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000},"exchangeRateDate":"2022-02-01T00:00:00"},{"id":"6a1e8a4a-cd40-4eda-90b5-5ca69e2dfc2e","date":"2020-06-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":29120.2,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":198199.58,"089dd540-244d-4978-a786-27990e0fdcc4":6000,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":919.06,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":7400.12,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-06-01T00:00:00"},{"id":"7765b2f1-f4d1-4132-8192-693da9d0ab9e","date":"2021-03-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":24567.89,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":194082.27,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":980.54,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":8808.88,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-03-01T00:00:00"},{"id":"45d9b43f-5085-45a9-b744-6c15d3eccf1d","date":"2022-10-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":9200.9,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":163487.11,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1910.82,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":16231.01,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000,"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c":1600},"exchangeRateDate":"2022-09-30T00:00:00"},{"id":"667fef3b-76b5-440c-8462-71c9d1dbf2f0","date":"2020-11-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":23512.98,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":195923.61,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1394.8,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":8100.32,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-10-30T00:00:00"},{"id":"6ec83296-3d6b-40d8-b209-844be732861c","date":"2020-07-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":23459.19,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":197746.66,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1200.39,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":7298.99,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-07-01T00:00:00"},{"id":"c8d1df68-052c-4f9b-9ec1-84578ef08867","date":"2021-01-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":24100.38,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":195005.24,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1078.95,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":8412.36,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-12-31T00:00:00"},{"id":"ba59f44d-418c-443d-9f4a-8836cb6af36d","date":"2021-12-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":13800.1,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":179872.55,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1523.33,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":11231.12,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-12-01T00:00:00"},{"id":"0fa52f65-2c56-4af6-b7ce-99fbacb5c39b","date":"2021-06-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":13811.77,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":182689.13,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1230.73,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":9234.12,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-06-01T00:00:00"},{"id":"d0d4f1a1-71b9-4b83-9b92-9de3d5f84843","date":"2020-05-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":29512.9,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":198651.37,"089dd540-244d-4978-a786-27990e0fdcc4":7000,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":750.4,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":7100.32,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-04-30T00:00:00"},{"id":"a06fdb1c-b2a7-45eb-83a6-a9711f31d22e","date":"2022-08-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":18498.11,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":174635.35,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1923.32,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":14120.19,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000,"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c":1300},"exchangeRateDate":"2022-08-01T00:00:00"},{"id":"c109d396-9067-43dc-82bb-aba19a31a96b","date":"2022-06-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":17222.11,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":175921.49,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1412.09,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":11422.4,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000,"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c":1100},"exchangeRateDate":"2022-06-01T00:00:00"},{"id":"d3c1d6c9-9699-4930-882b-ad4144898669","date":"2020-08-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":22908.51,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":197292.6,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":2402.84,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":7698.09,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-07-31T00:00:00"},{"id":"0cb0211d-373a-4b57-a6b0-b358c255dbe7","date":"2020-10-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":23123.89,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":196381.08,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":987.48,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":7778.98,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-10-01T00:00:00"},{"id":"477423be-3924-46e7-94f1-b3724e1e3fe3","date":"2021-04-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":23400,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":193619.05,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1500.39,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":8501.23,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-04-01T00:00:00"},{"id":"e2e2742e-d9ed-4dda-b9b0-b38ae3ebdc7d","date":"2020-12-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":23800.04,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":195465,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":890.35,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":8033.98,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-12-01T00:00:00"},{"id":"7f501df9-f050-4ca5-a305-bb1669753583","date":"2020-03-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":28100.13,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":199551.58,"089dd540-244d-4978-a786-27990e0fdcc4":9000,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1039.71,"9f28846b-f34d-4766-8a72-383254c54751":20000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10320.12,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-02-28T00:00:00"},{"id":"579a9874-f658-43d7-9f5c-bbf919c6002b","date":"2020-01-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":59187.9,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1103.59,"9f28846b-f34d-4766-8a72-383254c54751":20000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10500.23},"exchangeRateDate":"2019-12-31T00:00:00"},{"id":"a8fb3803-556f-40e7-a165-c68ff0026a7b","date":"2022-04-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":14811.29,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":177855.22,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1612.09,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10322.3,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000},"exchangeRateDate":"2022-04-01T00:00:00"},{"id":"134c2714-e50a-4f17-a7b0-d36b81070f9a","date":"2020-02-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":28471.2,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":200000,"089dd540-244d-4978-a786-27990e0fdcc4":10000,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":912.63,"9f28846b-f34d-4766-8a72-383254c54751":20000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10432.98,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-01-31T00:00:00"},{"id":"9bdd1d96-41c6-43d5-bf86-d67ba14c1f54","date":"2021-08-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":15009.11,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":181754.56,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1410.07,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10333.43,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-07-30T00:00:00"},{"id":"8aefe1d7-7e44-4be6-b087-ddc02cd7080f","date":"2021-11-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":13123.23,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":180343.93,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1434.44,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10543.44,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-10-29T00:00:00"},{"id":"34dab90e-4485-4409-9102-e67babc606e8","date":"2021-09-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":15201.22,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":181285.52,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1033.34,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":9988.77,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-09-01T00:00:00"},{"id":"0af108d3-9d82-4cfe-bd52-e6834b4a6ae9","date":"2021-02-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":24080.9,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":194544.33,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":889.4,"9f28846b-f34d-4766-8a72-383254c54751":18000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":8723.09,"82ce2911-5b82-491c-a75c-af82cdf3abe5":245000},"exchangeRateDate":"2021-02-01T00:00:00"},{"id":"86c70fa1-ece4-45b3-a624-e9af8aa49220","date":"2020-04-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":29310.49,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":199102.04,"089dd540-244d-4978-a786-27990e0fdcc4":8000,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1734.9,"9f28846b-f34d-4766-8a72-383254c54751":20000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":6989.91,"82ce2911-5b82-491c-a75c-af82cdf3abe5":240000},"exchangeRateDate":"2020-04-01T00:00:00"},{"id":"ebcc6a1e-3072-49bb-97dd-ea5e252e50b6","date":"2021-10-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":15010.1,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":180815.31,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1698.99,"9f28846b-f34d-4766-8a72-383254c54751":16000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":10211.23,"82ce2911-5b82-491c-a75c-af82cdf3abe5":250000},"exchangeRateDate":"2021-10-01T00:00:00"},{"id":"96394ff4-d72c-475d-8026-f4f7e777c105","date":"2022-11-01","partValues":{"b4e19420-851c-4e44-b40d-09fec99eb231":10039.12,"7ceb3c36-2da4-4ac4-ab4f-200dc39baf46":162812.92,"9c5bfd03-d5df-4fc8-b325-2eaafeee5ee0":1298.37,"9f28846b-f34d-4766-8a72-383254c54751":14000,"52c952c2-0cff-4cb9-bbe6-887ed052ee39":16320.28,"82ce2911-5b82-491c-a75c-af82cdf3abe5":255000,"ac3859e5-ad7f-4f7b-964b-df70eec7ac5c":1700},"exchangeRateDate":"2022-10-07T00:00:00"}],"goals":[{"id":"c2d87f0b-0765-4bbe-9ad8-892229909169","parts":["7ceb3c36-2da4-4ac4-ab4f-200dc39baf46"],"deadline":"2030-01-01T00:00:00","value":0,"returnRate":0,"name":"Spłata hipoteki"},{"id":"1762ad6a-872f-42a3-9877-8afd2f4fca4d","parts":["52c952c2-0cff-4cb9-bbe6-887ed052ee39"],"deadline":"2050-01-01T00:00:00","value":1000000,"returnRate":5,"name":"Emerytura"}],"rates":[{"currency":"USD","date":"2019-12-31T00:00:00","rate":3.7977},{"currency":"USD","date":"2020-01-31T00:00:00","rate":3.8999},{"currency":"USD","date":"2020-02-28T00:00:00","rate":3.9255},{"currency":"USD","date":"2020-04-01T00:00:00","rate":4.1701},{"currency":"USD","date":"2020-04-30T00:00:00","rate":4.1729},{"currency":"USD","date":"2020-06-01T00:00:00","rate":3.968},{"currency":"USD","date":"2020-07-01T00:00:00","rate":3.9591},{"currency":"USD","date":"2020-07-31T00:00:00","rate":3.7166},{"currency":"USD","date":"2020-09-01T00:00:00","rate":3.6707},{"currency":"USD","date":"2020-10-01T00:00:00","rate":3.8513},{"currency":"USD","date":"2020-10-30T00:00:00","rate":3.9563},{"currency":"USD","date":"2020-12-01T00:00:00","rate":3.7367},{"currency":"USD","date":"2020-12-31T00:00:00","rate":3.7584},{"currency":"USD","date":"2021-02-01T00:00:00","rate":3.7323},{"currency":"USD","date":"2021-03-01T00:00:00","rate":3.7572},{"currency":"USD","date":"2021-04-01T00:00:00","rate":3.9428},{"currency":"USD","date":"2021-04-30T00:00:00","rate":3.7746},{"currency":"USD","date":"2021-06-01T00:00:00","rate":3.659},{"currency":"USD","date":"2021-07-01T00:00:00","rate":3.8149},{"currency":"USD","date":"2021-07-30T00:00:00","rate":3.841},{"currency":"USD","date":"2021-09-01T00:00:00","rate":3.8238},{"currency":"USD","date":"2021-10-01T00:00:00","rate":3.9678},{"currency":"USD","date":"2021-10-29T00:00:00","rate":3.9664},{"currency":"USD","date":"2021-12-01T00:00:00","rate":4.1051},{"currency":"USD","date":"2021-12-31T00:00:00","rate":4.06},{"currency":"USD","date":"2022-02-01T00:00:00","rate":4.0689},{"currency":"USD","date":"2022-03-01T00:00:00","rate":4.2193},{"currency":"USD","date":"2022-04-01T00:00:00","rate":4.1978},{"currency":"USD","date":"2022-04-29T00:00:00","rate":4.4072},{"currency":"USD","date":"2022-06-01T00:00:00","rate":4.2817},{"currency":"USD","date":"2022-07-01T00:00:00","rate":4.5106},{"currency":"USD","date":"2022-08-01T00:00:00","rate":4.629},{"currency":"USD","date":"2022-09-01T00:00:00","rate":4.6959},{"currency":"USD","date":"2022-09-30T00:00:00","rate":4.9533},{"currency":"USD","date":"2022-10-07T00:00:00","rate":4.9588}]},"notifications":[{"id":"8a20f7c5-aac1-4930-9c0b-a5c95b09bc16","type":"networthdata","message":"Podaj aktualne wartości Twojego majątku","url":"/networth/data","isRead":false,"date":"2022-02-01T00:00:00"},{"id":"8a3db974-00cd-4738-8b76-ad0810b3f6cd","type":"maintenance","message":"dnia miesiąca w godzinach 21:00-21:15","url":null,"isRead":true,"date":"2022-02-01T00:00:00"}],"properties":[{"id":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","name":"Przykład kosztów","transactions":[{"id":"a156acb6-c551-4f2f-916a-033a893b7af5","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-02-01T00:00:00","value":400,"details":null},{"id":"a6ad9bb8-18ea-447b-9bc4-072b74a88672","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-05-01T00:00:00","value":400,"details":null},{"id":"37ba670f-7828-474c-93f9-07407f6b75fb","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-08-01T00:00:00","value":1000,"details":null},{"id":"b3597dca-0a7e-48e6-8253-097070e820e7","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-10-01T00:00:00","value":513.32,"details":null},{"id":"9c376884-47e7-416b-a596-14da094d5fc6","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2022-02-03T00:00:00","value":134.5,"details":null},{"id":"c377ef97-9ae5-4362-a4d9-1921fa0b7559","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-06-04T00:00:00","value":121.85,"details":null},{"id":"3592b761-3fa5-48ce-b327-1a65061d3545","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"0337ccb9-3968-4626-b95f-012e76911056","date":"2021-01-13T00:00:00","value":50000,"details":null},{"id":"ec071e77-71e0-4ad2-85af-1ccda4ad267d","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-10-05T00:00:00","value":102.34,"details":null},{"id":"1b097ec8-1c39-42c7-96b7-24bc116a2284","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2022-02-01T00:00:00","value":400,"details":null},{"id":"97e93cd7-9251-4787-a66b-29c2336da423","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2022-02-01T00:00:00","value":500,"details":null},{"id":"2c7673cd-69f7-479e-80ca-32651bae5206","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"87a8f330-4071-475d-b8c9-2522a797cde5","date":"2021-01-15T00:00:00","value":40000,"details":null},{"id":"9b710ef7-e7e5-464d-9bf7-38a97c79deb1","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-03-01T00:00:00","value":1000,"details":null},{"id":"3d810de8-3deb-4a4b-8495-3b11bdca1a0f","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-02-04T00:00:00","value":120.67,"details":null},{"id":"d58489b4-71dc-4dfb-8ed5-3d09c05a6e1c","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-12-01T00:00:00","value":400,"details":null},{"id":"75a7056a-5b53-4742-a888-4a560aca3258","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-09-01T00:00:00","value":500,"details":null},{"id":"22d70da7-a234-4c5d-87a1-4ac686a5c6fb","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-07-06T00:00:00","value":130.1,"details":null},{"id":"3fa37017-954b-4ce1-90c7-4c62a52a706f","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-04-07T00:00:00","value":109.99,"details":null},{"id":"7a0a022c-f3c2-480a-ae1b-4e2049523484","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-03-04T00:00:00","value":116.21,"details":null},{"id":"737e4276-5bb4-4041-a9f9-4f132f0a49ab","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-11-01T00:00:00","value":400,"details":null},{"id":"616cfde4-a693-4fda-8f84-51792a436a71","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-12-01T00:00:00","value":500,"details":null},{"id":"102ce96f-1c75-4a0b-8023-58778c9c39df","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-10-01T00:00:00","value":1000,"details":null},{"id":"eb362e80-214b-4943-9398-5b957fbab172","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-11-01T00:00:00","value":1000,"details":null},{"id":"8aa05783-8ded-4f24-8a78-5cdc0354cc2c","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-05-01T00:00:00","value":1000,"details":null},{"id":"2bb3c014-586e-4627-b820-5e82d86f4013","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"846308a1-1953-4f9d-bbdc-e158448536d2","date":"2022-01-19T00:00:00","value":98.3,"details":null},{"id":"99327687-a275-4174-9331-6033d828c6f4","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2022-01-01T00:00:00","value":400,"details":null},{"id":"2b93d957-32a7-44de-8961-61ab048e8c51","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-09-07T00:00:00","value":111.11,"details":null},{"id":"87098eaf-ff5d-4994-945e-669eb4d55bcc","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-04-01T00:00:00","value":400,"details":null},{"id":"4bf5924c-4ee4-476a-bb45-6c4bd17093f9","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2022-01-01T00:00:00","value":1000,"details":null},{"id":"3036741c-1e78-4dc6-a96b-6f4356567e63","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-10-01T00:00:00","value":400,"details":null},{"id":"fa67a53c-3ca8-4d48-8d1e-742659d94de8","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-02-01T00:00:00","value":500,"details":null},{"id":"d09579b4-4817-4a5f-9cea-76de5a38fa21","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-03-01T00:00:00","value":400,"details":null},{"id":"369a00e5-d326-4b9c-938c-7eaf8fcda468","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-04-01T00:00:00","value":1000,"details":null},{"id":"9ccb90b5-7a42-4cc4-b6da-85bac4fc4cc0","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"ffab06c0-5136-49b2-bd8c-a326cbbd3fdb","date":"2022-01-01T00:00:00","value":90,"details":null},{"id":"1d22c79b-c157-4766-8887-8d91463c7b33","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-08-04T00:00:00","value":101.89,"details":null},{"id":"41588e50-a4f9-4263-82fc-8f0be849a436","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2022-01-01T00:00:00","value":500,"details":null},{"id":"d3341dcc-f8f4-432a-979d-9184579646d8","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-02-01T00:00:00","value":1000,"details":null},{"id":"37102a8e-a560-4f4f-8f2e-936f9fa58357","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2022-01-05T00:00:00","value":138.32,"details":null},{"id":"7bcc2b18-803d-4c5a-ad04-940b02a22315","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-09-01T00:00:00","value":400,"details":null},{"id":"db8715dc-30ca-4331-9591-9f412e4b7c54","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-01-01T00:00:00","value":100000,"details":null},{"id":"66e873d5-c4ea-4be3-8972-9faf398140bf","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-07-01T00:00:00","value":500,"details":null},{"id":"d77ed7f7-e17f-46ba-b734-a44215d94efa","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-02-01T00:00:00","value":3000,"details":"prowizja"},{"id":"3f30d65c-1a01-4749-b593-a50e81d39cd2","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-03-01T00:00:00","value":500,"details":null},{"id":"b419d07a-9322-4b4d-81cb-ae81c39353b0","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5a1ba3c4-4571-478e-955f-cc7fdcbac9f3","date":"2022-01-03T00:00:00","value":245.87,"details":null},{"id":"a13b7225-eade-48e5-ac47-af546ad4e73d","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-12-03T00:00:00","value":140.12,"details":null},{"id":"d8fd1c5e-038d-4f42-9adb-bef44377a68e","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-12-01T00:00:00","value":1000,"details":null},{"id":"8a5cee80-a1ad-4fb8-a157-c31144069df0","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-05-05T00:00:00","value":128.32,"details":null},{"id":"c811dada-2ebb-45e0-93f0-c4a00d873d75","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","date":"2021-11-03T00:00:00","value":123.45,"details":null},{"id":"2e53079d-de12-4cdf-97cd-c88a151fc1f3","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-11-01T00:00:00","value":500,"details":null},{"id":"fb68ac91-461c-42c5-843b-cba023d7ca67","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-08-01T00:00:00","value":500,"details":null},{"id":"d5f4a033-5fd7-4d85-94ce-cbfea6f3caa2","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-07-01T00:00:00","value":1000,"details":null},{"id":"e727d8f9-f319-4e22-9ef4-d0e1ba7b60b2","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"ffab06c0-5136-49b2-bd8c-a326cbbd3fdb","date":"2022-02-01T00:00:00","value":90,"details":null},{"id":"9af5d6dd-72f8-44a6-8122-d97b9710de4a","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-09-01T00:00:00","value":1000,"details":null},{"id":"e314c40d-3dd0-47e7-b527-da4805927853","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-06-01T00:00:00","value":400,"details":null},{"id":"c4cce340-85af-45ed-9599-e112dffab63e","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-06-01T00:00:00","value":1000,"details":null},{"id":"a1b656ac-90ae-46e9-88f8-f2f8063860a3","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-12-07T00:00:00","value":123.33,"details":"rozliczenie mediów"},{"id":"fbf8a9fb-d6f0-4a4c-821a-f3a2b68355cf","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-06-01T00:00:00","value":500,"details":null},{"id":"eda2596e-e278-4ce7-837f-f4e2575bafb0","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"87a8f330-4071-475d-b8c9-2522a797cde5","date":"2022-01-18T00:00:00","value":3499.99,"details":"nowy TV"},{"id":"446320bc-a41d-4d62-8cf6-f6294d600beb","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-05-01T00:00:00","value":500,"details":null},{"id":"ae31a523-2512-4d9c-a991-f6535390014b","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2022-02-01T00:00:00","value":1000,"details":null},{"id":"42961563-93a7-465a-8072-f683c7f0ffe9","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","date":"2021-04-01T00:00:00","value":500,"details":null},{"id":"8c440c3d-0c45-4b62-8ae7-f8f2bdd6a228","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-07-01T00:00:00","value":400,"details":null},{"id":"5c6d9236-742f-44e0-af41-fc723d928df4","propertyId":"42f8e10b-cd67-4ca5-8e65-1eb5b9195b35","categoryId":"e4371316-608a-4ead-a1e9-e763385f6ae8","date":"2021-08-01T00:00:00","value":400,"details":null}],"categories":[{"id":"0337ccb9-3968-4626-b95f-012e76911056","name":"Remont","type":"renovation","isCost":true},{"id":"cea3dbbc-fc58-495f-aa2a-08226b092133","name":"Inny przychód","type":"otherIncome","isCost":false},{"id":"70373d47-3512-4e1a-a755-195cfd3884af","name":"Formalności","type":"formalities","isCost":true},{"id":"87a8f330-4071-475d-b8c9-2522a797cde5","name":"Wyposażenie","type":"equipment","isCost":true},{"id":"94c7dad3-f264-480e-ac9f-32009a5e641f","name":"Podatek dochodowy","type":"tax","isCost":true},{"id":"3f76d465-e086-4488-b8ae-3f63b7d17c63","name":"Zakup nieruch.","type":"buy","isCost":true},{"id":"2d247652-88ab-465c-813b-451922571bf1","name":"Woda","type":"water","isCost":true},{"id":"76d1d2e5-f9b1-4f5a-9524-49abb8f4177b","name":"Ogrzewanie","type":"heat","isCost":true},{"id":"ce140315-b52b-4b9e-9044-5a22f3fb6d19","name":"Garaż","type":"garage","isCost":true},{"id":"73c20a42-6c2c-4d21-abad-5c786ee8f9d8","name":"Gaz","type":"gas","isCost":true},{"id":"7615189b-3bef-4688-8298-93ec089ea6f2","name":"Ochrona","type":"security","isCost":true},{"id":"5a9b3257-a83d-4ca8-ac76-95ba2534bdac","name":"Przeglądy","type":"reviews","isCost":true},{"id":"ffab06c0-5136-49b2-bd8c-a326cbbd3fdb","name":"Internet&TV","type":"internetTv","isCost":true},{"id":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","name":"Prąd","type":"electricity","isCost":true},{"id":"d692641a-46af-45b4-bc8d-c212a33e44c3","name":"Śmieci","type":"garbage","isCost":true},{"id":"5a1ba3c4-4571-478e-955f-cc7fdcbac9f3","name":"Ubezpieczenie","type":"insurance","isCost":true},{"id":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","name":"Przychód z najmu","type":"rentalIncome","isCost":false},{"id":"64710858-bf4b-4182-9ca8-d25e32629df1","name":"Sprzedaż nieruch.","type":"sell","isCost":false},{"id":"846308a1-1953-4f9d-bbdc-e158448536d2","name":"Podatek od nieruch.","type":"propertyTax","isCost":true},{"id":"9ea54a21-c69f-4105-be62-e2b2d1a54cce","name":"Inny koszt","type":"otherCost","isCost":true},{"id":"455cf972-1a82-488c-911a-e483feebd110","name":"Zarządzanie najmem","type":"management","isCost":true},{"id":"ba2ec6cb-b0a7-4443-a0a4-e50c354f5c78","name":"Serwis","type":"service","isCost":true},{"id":"e4371316-608a-4ead-a1e9-e763385f6ae8","name":"Czynsz","type":"rent","isCost":true},{"id":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","name":"Koszty kredytu","type":"mortgage","isCost":true}],"isActive":true},{"id":"6a672a64-835f-4c5b-88ce-a10260f5569a","name":"Przykład wynajmu","transactions":[{"id":"efaa8522-9be6-4b38-bf08-100a47464448","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2022-01-01T12:21:27","value":2500,"details":null},{"id":"d93e8f5e-8af0-4296-bd53-11038781a8fe","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-10-01T11:20:03","value":200,"details":null},{"id":"0377ae66-eb04-4d77-862a-18a8117c5601","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-03-01T12:12:02","value":2500,"details":null},{"id":"689a83fc-fcbc-4bf5-84f2-19094626450b","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-09-01T11:19:30","value":2500,"details":null},{"id":"d45da52a-4c2e-4d1e-8f17-1bdacabcd81d","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-07-01T11:18:02","value":200,"details":null},{"id":"08b24342-f0c3-4a52-b7af-25f187c4621b","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-08-01T11:18:44","value":2500,"details":null},{"id":"f93d9a30-c423-457f-afa8-32553a62cb83","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-07-01T11:17:44","value":2500,"details":null},{"id":"f4ae5a4e-46b2-47b5-9975-519032e9abaf","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-04-01T11:13:09","value":2500,"details":null},{"id":"a8b49014-af5f-4b15-9a7d-55267c08c348","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-12-01T12:21:02","value":2500,"details":null},{"id":"ff54b184-ea6e-4e64-8427-5a6d4080ab2c","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"87a8f330-4071-475d-b8c9-2522a797cde5","date":"2021-07-16T11:18:21","value":2000,"details":null},{"id":"7483c2fc-0f22-4d09-bbee-5ce338f55c1b","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-06-01T11:17:16","value":2500,"details":null},{"id":"c297ff26-f4ad-4c05-8d2b-628fb819adcb","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-11-01T12:20:28","value":2500,"details":null},{"id":"e90b9394-dc51-459e-bbf3-65a8fec87ea2","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-03-01T12:12:53","value":200,"details":null},{"id":"cbc5e5c9-2e04-4bef-b77f-695370c8d903","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-09-01T11:19:42","value":200,"details":null},{"id":"7432a4bf-b730-4e9f-8943-7ae21293e9ac","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-12-01T12:21:15","value":200,"details":null},{"id":"71aa9a32-7623-410f-bb70-7f3e12e4ce6d","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2022-01-01T12:21:39","value":200,"details":null},{"id":"cac89a6d-e0cd-4ffb-be00-880476a3a457","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-01-01T11:09:19","value":200,"details":null},{"id":"40abd213-acfc-4432-8bfb-889ecc334162","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"0337ccb9-3968-4626-b95f-012e76911056","date":"2021-01-05T11:09:37","value":10000,"details":null},{"id":"d48ab175-c739-4230-9d8f-8d85bd767247","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"846308a1-1953-4f9d-bbdc-e158448536d2","date":"2021-12-15T12:22:12","value":300,"details":null},{"id":"3248c238-3345-406b-90fc-9bf3a7af0585","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-04-01T11:14:24","value":200,"details":null},{"id":"4258cbf5-145f-43af-a32f-9d83871b74ff","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-05-01T11:16:15","value":200,"details":null},{"id":"cb267e79-d0c0-449e-a6be-9ff02665f802","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"94c7dad3-f264-480e-ac9f-32009a5e641f","date":"2022-02-15T00:00:00","value":323,"details":""},{"id":"e25b98e2-3bd8-4c47-afe3-a901c3b3b7f6","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-08-01T11:19:14","value":200,"details":null},{"id":"b7dc061d-1189-4507-bd6f-ad327507e8f5","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-02-01T09:56:32","value":2500,"details":null},{"id":"1275f8ee-be19-472b-b44e-aea22b46e072","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-11-01T12:20:51","value":200,"details":null},{"id":"1948d75a-bea1-4fb5-a80c-b5d97edf3336","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-05-01T11:14:50","value":2500,"details":null},{"id":"1ea23e15-d3a9-4a2d-9e16-c2591e703fbd","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"3f76d465-e086-4488-b8ae-3f63b7d17c63","date":"2021-01-01T08:54:11","value":350000,"details":null},{"id":"84a05bb4-386d-4667-afb4-c92cf11a541e","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"87a8f330-4071-475d-b8c9-2522a797cde5","date":"2022-01-18T00:00:00","value":1500,"details":""},{"id":"e5849a0f-fbdf-4b62-9833-cf235bc800f1","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2022-02-01T12:21:48","value":2500,"details":null},{"id":"2ec597f3-ae3f-4b45-a81f-d39756b8f22f","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-06-01T11:17:32","value":200,"details":null},{"id":"72780e27-5edf-49a4-ac6e-ded26eea05a0","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","date":"2021-10-01T11:19:51","value":2500,"details":null},{"id":"7ddefb98-e849-4ff3-b8ef-ecc9da6fd9d3","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2021-02-01T11:10:05","value":200,"details":null},{"id":"748dfff7-55ff-4361-9fd0-ffc85799abea","propertyId":"6a672a64-835f-4c5b-88ce-a10260f5569a","categoryId":"455cf972-1a82-488c-911a-e483feebd110","date":"2022-02-01T00:00:00","value":200,"details":""}],"categories":[{"id":"0337ccb9-3968-4626-b95f-012e76911056","name":"Remont","type":"renovation","isCost":true},{"id":"cea3dbbc-fc58-495f-aa2a-08226b092133","name":"Inny przychód","type":"otherIncome","isCost":false},{"id":"70373d47-3512-4e1a-a755-195cfd3884af","name":"Formalności","type":"formalities","isCost":true},{"id":"87a8f330-4071-475d-b8c9-2522a797cde5","name":"Wyposażenie","type":"equipment","isCost":true},{"id":"94c7dad3-f264-480e-ac9f-32009a5e641f","name":"Podatek dochodowy","type":"tax","isCost":true},{"id":"3f76d465-e086-4488-b8ae-3f63b7d17c63","name":"Zakup nieruch.","type":"buy","isCost":true},{"id":"2d247652-88ab-465c-813b-451922571bf1","name":"Woda","type":"water","isCost":true},{"id":"76d1d2e5-f9b1-4f5a-9524-49abb8f4177b","name":"Ogrzewanie","type":"heat","isCost":true},{"id":"ce140315-b52b-4b9e-9044-5a22f3fb6d19","name":"Garaż","type":"garage","isCost":true},{"id":"73c20a42-6c2c-4d21-abad-5c786ee8f9d8","name":"Gaz","type":"gas","isCost":true},{"id":"7615189b-3bef-4688-8298-93ec089ea6f2","name":"Ochrona","type":"security","isCost":true},{"id":"5a9b3257-a83d-4ca8-ac76-95ba2534bdac","name":"Przeglądy","type":"reviews","isCost":true},{"id":"ffab06c0-5136-49b2-bd8c-a326cbbd3fdb","name":"Internet&TV","type":"internetTv","isCost":true},{"id":"84a9c6f3-60c8-4476-8bb2-b4997e4c8708","name":"Prąd","type":"electricity","isCost":true},{"id":"d692641a-46af-45b4-bc8d-c212a33e44c3","name":"Śmieci","type":"garbage","isCost":true},{"id":"5a1ba3c4-4571-478e-955f-cc7fdcbac9f3","name":"Ubezpieczenie","type":"insurance","isCost":true},{"id":"cbf0af19-26c3-4d56-9814-cf55fd855fc7","name":"Przychód z najmu","type":"rentalIncome","isCost":false},{"id":"64710858-bf4b-4182-9ca8-d25e32629df1","name":"Sprzedaż nieruch.","type":"sell","isCost":false},{"id":"846308a1-1953-4f9d-bbdc-e158448536d2","name":"Podatek od nieruch.","type":"propertyTax","isCost":true},{"id":"9ea54a21-c69f-4105-be62-e2b2d1a54cce","name":"Inny koszt","type":"otherCost","isCost":true},{"id":"455cf972-1a82-488c-911a-e483feebd110","name":"Zarządzanie najmem","type":"management","isCost":true},{"id":"ba2ec6cb-b0a7-4443-a0a4-e50c354f5c78","name":"Serwis","type":"service","isCost":true},{"id":"e4371316-608a-4ead-a1e9-e763385f6ae8","name":"Czynsz","type":"rent","isCost":true},{"id":"5c7950c8-27ea-49ee-b60e-e77c4724fcf2","name":"Koszty kredytu","type":"mortgage","isCost":true}],"isActive":true}]}</script>
+<script>
+/* =========================================================================
+   Fintrack redesign prototype — vanilla JS + ECharts + Lucide, demo data only.
+   ========================================================================= */
+const RAW = JSON.parse(document.getElementById('demo-data').textContent);
+const NW = RAW.netWorth;
+const PALETTE = ['#8b7bff','#2fd39f','#4ea8ff','#f7c260','#ff8a5c','#e879f9','#2dd4bf','#a3e635'];
+const LIAB_PALETTE = ['#ff6b81','#ff9f6b','#f472b6','#fbbf24'];
+
+/* ---------- i18n ---------- */
+const LANGS = { pl:{locale:'pl-PL',name:'Polski'}, en:{locale:'en-GB',name:'English'} };
+let LANG = localStorage.getItem('ft-lang') || ((navigator.language||'').toLowerCase().startsWith('pl') ? 'pl' : 'en');
+if (!LANGS[LANG]) LANG = 'pl';
+const LOCALE = () => LANGS[LANG].locale;
+const plural = (n,f) => f[new Intl.PluralRules(LOCALE()).select(n)] ?? f.other;
+const MONTHS_BY = {
+  pl:{short:['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'],long:['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień']},
+  en:{short:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],long:['January','February','March','April','May','June','July','August','September','October','November','December']},
+};
+const MONTHS = () => MONTHS_BY[LANG].short, MONTHS_LONG = () => MONTHS_BY[LANG].long;
+const CAT_EN = {buy:'Property purchase',sell:'Property sale',rent:'HOA fees',mortgage:'Loan costs',electricity:'Electricity',gas:'Gas',water:'Water',heat:'Heating',internetTv:'Internet & TV',garbage:'Waste disposal',insurance:'Insurance',propertyTax:'Property tax',tax:'Income tax',rentalIncome:'Rental income',otherIncome:'Other income',otherCost:'Other cost',management:'Rental management',service:'Maintenance',renovation:'Renovation',equipment:'Furnishings',formalities:'Formalities',garage:'Garage',security:'Security',reviews:'Inspections'};
+const catName = c => LANG==='pl' ? c.name : (CAT_EN[c.type] ?? c.name);
+
+const I18N = {
+  pl: {
+    docTitle:'Fintrack — propozycja redesignu', langName:'Polski', curShort:'zł', k:' tys.',
+    search:'Szukaj lub przejdź do…', cmdkPh:'Wpisz polecenie lub nazwę…', notifications:'Powiadomienia', theme:'Motyw', newEntry:'Nowy wpis',
+    'nav.dashboard':'Przegląd','nav.data':'Wartości','nav.parts':'Składniki','nav.goals':'Cele','nav.manage':'Zarządzaj','nav.settings':'Ustawienia','nav.about':'O redesignie','nav.property':'Nieruch.',
+    'sec.wealth':'Majątek','sec.properties':'Nieruchomości','sec.other':'Inne', demoMode:'Tryb demo', privateData:'Dane prywatne',
+    'notif.networthdata':'Podaj aktualne wartości Twojego majątku', 'notif.maintenance':v=>`Prace serwisowe: 1. ${v.msg}`,
+    asOf:v=>`Stan na ${v.m}`, yourWealth:'Twój majątek', export:'Eksport',
+    banner:v=>`<b>Czas na wpis za ${v.m}.</b> <span class="muted">Wartości zostaną wstępnie uzupełnione danymi z ${v.prev} — zmień tylko to, co się zmieniło.</span>`,
+    fill:'Uzupełnij', netWorth:'Wartość netto', assets:'Aktywa', liabilities:'Zobowiązania', assetsLower:'aktywa',
+    months:v=>`${v.n} mies.`, mom:'m/m', yoy:'r/r', pp:' p.p.', perMonth:' /mies.',
+    debtRatio:'Wskaźnik zadłużenia', pace:'Tempo wzrostu', forecast12:'Prognoza za 12 mies.:',
+    history:'Historia majątku', historyHint:'Najedź na wykres, aby zobaczyć szczegóły miesiąca. Kliknij legendę, aby ukryć serię.',
+    r1y:'1R', r2y:'2R', rMax:'Maks',
+    lastMonth:'Co zmieniło się w ostatnim miesiącu', lastMonthSub:'wkład każdego składnika w zmianę wartości netto',
+    allocation:'Struktura', allocSub:v=>`Aktywa i zobowiązania · ${v.m}`,
+    goals:'Cele', goalsSub:'Ile musisz odkładać, żeby zdążyć — i czy obecne tempo wystarcza.', all:'Wszystkie',
+    insights:'Wnioski', insightsSub:'generowane z Twoich danych',
+    yoyTitle:'Rok do roku', yoySub:'Zmiana wartości netto w każdym roku', year:'Rok', change:'Zmiana', avgMonth:'Śr./mies.',
+    heat:'Mapa miesięcy', heatSub:'Zmiana wartości netto względem poprzedniego miesiąca, w tys. zł',
+    assumedReturn:v=>` · zakładany zwrot ${v.r}%`, onTrack:'Na dobrej drodze', attention:'Wymaga uwagi', target:'cel',
+    deadline:'Termin', saveMonthly:'Odkładaj miesięcznie', repayMonthly:'Spłacaj miesięcznie', currentPace:'Obecne tempo',
+    'ins.change':v=>`W ciągu ostatnich ${v.n} miesięcy Twoja wartość netto ${v.up?'wzrosła':'spadła'} o <b>${v.amt}</b> (${v.pct}).`,
+    'ins.record':'<b>Nowy rekord!</b> To najwyższa wartość netto w historii.',
+    'ins.below':v=>`Jesteś <b>${v.amt}</b> poniżej rekordu z ${v.m}.`,
+    'ins.bestWorst':v=>`Najlepszy miesiąc: <b>${v.best}</b> (${v.bv}). Najsłabszy: <b>${v.worst}</b> (${v.wv}).`,
+    'ins.liabDown':v=>`${v.name} zmniejszył(a) się o <b>${v.amt}</b> w ostatnim roku — średnio ${v.avg} miesięcznie.`,
+    'ins.fx':v=>`${v.name}: <b>${v.val}</b> po kursie ${v.rate} = ${v.pln}.`,
+    'data.eyebrow':'Comiesięczne wartości składników', 'data.title':'Wartości', showHidden:v=>`Pokaż ukryte (${v.n})`, hideHidden:v=>`Schowaj ukryte (${v.n})`,
+    month:'Miesiąc', net:'Netto', 'data.hint':'Kliknij wiersz, aby edytować. Pod wartościami widzisz zmianę m/m lub przeliczenie walut na PLN.',
+    'parts.eyebrow':'Przeciągnij, aby zmienić kolejność', 'parts.title':'Składniki majątku', add:'Dodaj',
+    partsCount:v=>`${v.n} ${plural(v.n,{one:'składnik',few:'składniki',many:'składników',other:'składnika'})}`,
+    shareAssets:'aktywów', shareLiab:'zobowiązań',
+    'goals.eyebrow':'Planowanie', 'goals.title':'Cele finansowe', newGoal:'Nowy cel', histSeries:'Historia', planSeries:'Plan',
+    'prop.eyebrow':'Rozliczenia nieruchomości', 'prop.title':'Nieruchomości', 'prop.emptyTitle':'Nie masz jeszcze nieruchomości',
+    'prop.emptyText':'Dodaj mieszkanie lub dom, aby śledzić koszty, przychody z najmu i zwrot z inwestycji.', addProperty:'Dodaj nieruchomość',
+    active:'Aktywna', inactive:'Nieaktywna', income:'Przychody', costs:'Koszty', transactions:'Transakcje', transaction:'Transakcja', importCsv:'Import CSV',
+    txCount:v=>`${v.n} ${plural(v.n,{one:'transakcja',few:'transakcje',many:'transakcji',other:'transakcji'})}`,
+    catCount:v=>`${v.n} ${plural(v.n,{one:'kategoria',few:'kategorie',many:'kategorii',other:'kategorii'})}`,
+    opCosts:'Koszty operacyjne', noIncome:'brak przychodów', plusPurchase:v=>`+ zakup ${v.amt}`, noPurchase:'bez kosztu zakupu',
+    balance:'Bilans', balanceSub:'przychody − wszystkie koszty', returnLbl:'Zwrot', perYear:v=>`${v.v}% rocznie`, addPurchaseHint:'dodaj zakup, aby policzyć zwrot',
+    avgCost:'Średni koszt', avgCostSub:v=>`z ${v.n} mies., bez zakupu`,
+    cashflow:'Przepływy miesięczne', cashflowSub:'Przychody vs koszty (bez zakupu) i skumulowany bilans', cumBalance:'Bilans skumulowany',
+    whereMoney:'Gdzie idą pieniądze', whereSub:'Koszty operacyjne i przychody wg kategorii', purchaseSkipped:v=>` · zakup ${v.amt} pominięty w skali`,
+    txSearch:'Szukaj kategorii, kwoty, uwag…', years:'Lata', noTx:'Brak transakcji dla tego filtra.',
+    editEntry:'Edycja wpisu', copiedHint:v=>`Skopiowaliśmy wartości z <b style="color:var(--text)">${v.m}</b>. Zmień tylko to, co się zmieniło — strzałki ↑↓ zmieniają o 100.`,
+    was:v=>`było ${v.v}`, newNet:'Nowa wartość netto', vs:'vs', cancel:'Anuluj', saveEntry:'Zapisz wpis',
+    'g.goto':'Przejdź do', 'g.props':'Nieruchomości', 'g.actions':'Akcje', 'g.parts':'Składniki',
+    'cmd.newEntry':'Nowy wpis miesięczny', 'cmd.theme':'Przełącz motyw jasny / ciemny', 'cmd.lang':'Switch to English', 'cmd.export':'Eksportuj dane (CSV)', noResults:'Brak wyników',
+    'toast.export':'Eksport CSV przygotowany (demo)', 'toast.saved':'Wpis zapisany (demo — bez zapisu do API)', 'toast.tx':'Tu otworzy się szuflada transakcji (jak dla wpisu)',
+    'toast.lang':'Język: polski', 'toast.setting':'Ustawienie zapisane (demo)',
+    'set.eyebrow':'Konto i preferencje', 'set.title':'Ustawienia', prefs:'Preferencje', prefsSub:'Zapisywane w tej przeglądarce',
+    language:'Język', languageHint:'Zmienia teksty, nazwy miesięcy oraz format liczb i dat. Nazwy Twoich składników i celów pozostają bez zmian.',
+    dark:'Ciemny', light:'Jasny', formatPreview:'Podgląd formatu', baseCurrency:'Waluta bazowa', baseCurrencyHint:'Wszystkie wartości są przeliczane na PLN według kursów z dnia wpisu.',
+    emailNotif:'Powiadomienia e-mail', newMonthEmail:'Przypomnienie o nowym miesiącu', newMonthEmailSub:'E-mail na początku miesiąca, aby uzupełnić wartości.',
+    newsEmail:'Nowości w aplikacji', newsEmailSub:'Informacje o nowych funkcjach.',
+    yourData:'Twoje dane', dataSub:'Kopia zapasowa wartości i transakcji w pliku CSV.', exportCsv:'Eksportuj CSV', importCsvBtn:'Importuj CSV',
+    account:'Konto', changePassword:'Zmień hasło', changePasswordSub:'Dla kont logujących się e-mailem i hasłem.', deleteAccount:'Usuń konto', deleteSub:'Trwale usuwa konto i wszystkie dane.',
+    'about.eyebrow':'Propozycja', 'about.title':'Co zmienia redesign', 'about.stack':'Stack: obecnie → proponowany', 'about.ux':'UX — najważniejsze zmiany', 'about.plan':'Plan migracji',
+  },
+  en: {
+    docTitle:'Fintrack — redesign proposal', langName:'English', curShort:'PLN', k:'k',
+    search:'Search or jump to…', cmdkPh:'Type a command or name…', notifications:'Notifications', theme:'Theme', newEntry:'New entry',
+    'nav.dashboard':'Overview','nav.data':'Values','nav.parts':'Accounts','nav.goals':'Goals','nav.manage':'Manage','nav.settings':'Settings','nav.about':'About the redesign','nav.property':'Property',
+    'sec.wealth':'Net worth','sec.properties':'Properties','sec.other':'Other', demoMode:'Demo mode', privateData:'Private data',
+    'notif.networthdata':'Enter the current values of your assets', 'notif.maintenance':v=>`Scheduled maintenance: ${v.msg}`,
+    asOf:v=>`As of ${v.m}`, yourWealth:'Your net worth', export:'Export',
+    banner:v=>`<b>Time for your ${v.m} entry.</b> <span class="muted">Values will be pre-filled from ${v.prev} — change only what has changed.</span>`,
+    fill:'Fill in', netWorth:'Net worth', assets:'Assets', liabilities:'Liabilities', assetsLower:'assets',
+    months:v=>`${v.n} mo`, mom:'MoM', yoy:'YoY', pp:' pp', perMonth:' /mo',
+    debtRatio:'Debt-to-assets', pace:'Growth pace', forecast12:'12-month forecast:',
+    history:'Net worth history', historyHint:'Hover the chart for monthly details. Click the legend to hide a series.',
+    r1y:'1Y', r2y:'2Y', rMax:'Max',
+    lastMonth:'What changed last month', lastMonthSub:'each account’s contribution to the net worth change',
+    allocation:'Allocation', allocSub:v=>`Assets and liabilities · ${v.m}`,
+    goals:'Goals', goalsSub:'How much you need to set aside to make it — and whether your current pace is enough.', all:'All',
+    insights:'Insights', insightsSub:'generated from your data',
+    yoyTitle:'Year over year', yoySub:'Net worth change in each year', year:'Year', change:'Change', avgMonth:'Avg/mo',
+    heat:'Monthly heatmap', heatSub:'Net worth change vs the previous month, in thousands of PLN',
+    assumedReturn:v=>` · assumed return ${v.r}%`, onTrack:'On track', attention:'Needs attention', target:'target',
+    deadline:'Deadline', saveMonthly:'Save monthly', repayMonthly:'Repay monthly', currentPace:'Current pace',
+    'ins.change':v=>`Over the last ${v.n} months your net worth ${v.up?'grew':'fell'} by <b>${v.amt}</b> (${v.pct}).`,
+    'ins.record':'<b>New record!</b> This is your highest net worth ever.',
+    'ins.below':v=>`You are <b>${v.amt}</b> below your record from ${v.m}.`,
+    'ins.bestWorst':v=>`Best month: <b>${v.best}</b> (${v.bv}). Weakest: <b>${v.worst}</b> (${v.wv}).`,
+    'ins.liabDown':v=>`${v.name} went down by <b>${v.amt}</b> over the last year — ${v.avg} per month on average.`,
+    'ins.fx':v=>`${v.name}: <b>${v.val}</b> at a rate of ${v.rate} = ${v.pln}.`,
+    'data.eyebrow':'Monthly account values', 'data.title':'Values', showHidden:v=>`Show hidden (${v.n})`, hideHidden:v=>`Hide hidden (${v.n})`,
+    month:'Month', net:'Net', 'data.hint':'Click a row to edit it. Below each value you see the month-over-month change or the PLN conversion.',
+    'parts.eyebrow':'Drag to reorder', 'parts.title':'Accounts', add:'Add',
+    partsCount:v=>`${v.n} ${plural(v.n,{one:'account',other:'accounts'})}`,
+    shareAssets:'of assets', shareLiab:'of liabilities',
+    'goals.eyebrow':'Planning', 'goals.title':'Financial goals', newGoal:'New goal', histSeries:'History', planSeries:'Plan',
+    'prop.eyebrow':'Property accounting', 'prop.title':'Properties', 'prop.emptyTitle':'You don’t have any properties yet',
+    'prop.emptyText':'Add an apartment or a house to track costs, rental income and return on investment.', addProperty:'Add property',
+    active:'Active', inactive:'Inactive', income:'Income', costs:'Costs', transactions:'Transactions', transaction:'Transaction', importCsv:'Import CSV',
+    txCount:v=>`${v.n} ${plural(v.n,{one:'transaction',other:'transactions'})}`,
+    catCount:v=>`${v.n} ${plural(v.n,{one:'category',other:'categories'})}`,
+    opCosts:'Operating costs', noIncome:'no income', plusPurchase:v=>`+ purchase ${v.amt}`, noPurchase:'excluding purchase',
+    balance:'Balance', balanceSub:'income − all costs', returnLbl:'Return', perYear:v=>`${v.v}% per year`, addPurchaseHint:'add the purchase to calculate the return',
+    avgCost:'Average cost', avgCostSub:v=>`over ${v.n} mo, excluding purchase`,
+    cashflow:'Monthly cash flow', cashflowSub:'Income vs costs (excluding purchase) and cumulative balance', cumBalance:'Cumulative balance',
+    whereMoney:'Where the money goes', whereSub:'Operating costs and income by category', purchaseSkipped:v=>` · purchase of ${v.amt} left out of the scale`,
+    txSearch:'Search categories, amounts, notes…', years:'Years', noTx:'No transactions match this filter.',
+    editEntry:'Edit entry', copiedHint:v=>`We copied the values from <b style="color:var(--text)">${v.m}</b>. Change only what has changed — the ↑↓ keys adjust by 100.`,
+    was:v=>`was ${v.v}`, newNet:'New net worth', vs:'vs', cancel:'Cancel', saveEntry:'Save entry',
+    'g.goto':'Go to', 'g.props':'Properties', 'g.actions':'Actions', 'g.parts':'Accounts',
+    'cmd.newEntry':'New monthly entry', 'cmd.theme':'Toggle light / dark theme', 'cmd.lang':'Przełącz na polski', 'cmd.export':'Export data (CSV)', noResults:'No results',
+    'toast.export':'CSV export ready (demo)', 'toast.saved':'Entry saved (demo — not sent to the API)', 'toast.tx':'A transaction drawer opens here (like for entries)',
+    'toast.lang':'Language: English', 'toast.setting':'Setting saved (demo)',
+    'set.eyebrow':'Account & preferences', 'set.title':'Settings', prefs:'Preferences', prefsSub:'Stored in this browser',
+    language:'Language', languageHint:'Changes texts, month names and number and date formats. The names of your accounts and goals stay as you entered them.',
+    dark:'Dark', light:'Light', formatPreview:'Format preview', baseCurrency:'Base currency', baseCurrencyHint:'All values are converted to PLN using the exchange rate from the entry date.',
+    emailNotif:'Email notifications', newMonthEmail:'New month reminder', newMonthEmailSub:'An email at the start of each month to enter your values.',
+    newsEmail:'Product news', newsEmailSub:'Updates about new features.',
+    yourData:'Your data', dataSub:'Back up your values and transactions as a CSV file.', exportCsv:'Export CSV', importCsvBtn:'Import CSV',
+    account:'Account', changePassword:'Change password', changePasswordSub:'For accounts that sign in with email and password.', deleteAccount:'Delete account', deleteSub:'Permanently deletes your account and all data.',
+    'about.eyebrow':'Proposal', 'about.title':'What the redesign changes', 'about.stack':'Stack: current → proposed', 'about.ux':'UX — key changes', 'about.plan':'Migration plan',
+  },
+};
+const t = (k,v={}) => { const s = I18N[LANG][k] ?? I18N.pl[k] ?? k; return typeof s==='function' ? s(v) : s; };
+
+/* ---------- formatting ---------- */
+const nf = (d) => new Intl.NumberFormat(LOCALE(),{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt = (v,cur='PLN',d=0) => new Intl.NumberFormat(LOCALE(),{style:'currency',currency:cur,minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const compact = v => new Intl.NumberFormat(LOCALE(),{notation:'compact',maximumFractionDigits:1}).format(v);
+const signed = (v,cur='PLN',d=0) => (v>0.004?'+':v<-0.004?'−':'') + fmt(Math.abs(v),cur,d);
+const pct = (v,d=1) => (v>0?'+':v<0?'−':'') + nf(d).format(Math.abs(v*100)) + '%';
+const ymOf = s => { const [y,m] = s.slice(0,7).split('-').map(Number); return y*12 + m - 1; };
+const yOf = ym => Math.floor(ym/12), mOf = ym => ym % 12;
+const mLabel = ym => `${MONTHS()[mOf(ym)]} ${yOf(ym)}`;
+const mLong = ym => `${MONTHS_LONG()[mOf(ym)]} ${yOf(ym)}`;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const alpha = (hex,a) => { const h = hex.replace('#',''); const n = parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function delta(v,{invert=false,mode='cur',cur='PLN'}={}){
+  const flat = Math.abs(v) < 0.005;
+  const good = invert ? v < 0 : v > 0;
+  const cls = flat ? 'flat' : good ? 'good' : 'bad';
+  const icon = flat ? 'minus' : v > 0 ? 'arrow-up-right' : 'arrow-down-right';
+  const txt = mode === 'pct' ? pct(v) : mode === 'pp' ? (v>0?'+':v<0?'−':'') + nf(1).format(Math.abs(v*100)) + t('pp') : signed(v,cur);
+  return `<span class="delta ${cls}"><i data-lucide="${icon}"></i><span class="num">${txt}</span></span>`;
+}
+const tone = (v,invert=false) => Math.abs(v)<0.005 ? 'muted' : (invert ? v<0 : v>0) ? 'pos' : 'neg';
+
+/* ---------- domain model (mirrors redux netWorthSlice: everything converted to PLN) ---------- */
+const PARTS = NW.parts.slice().sort((a,b)=>a.order-b.order);
+const partColor = {};
+PARTS.filter(p=>p.type==='asset').forEach((p,i)=>partColor[p.id]=PALETTE[i%PALETTE.length]);
+PARTS.filter(p=>p.type==='liability').forEach((p,i)=>partColor[p.id]=LIAB_PALETTE[i%LIAB_PALETTE.length]);
+const partIcon = p => {
+  const n = p.name.toLowerCase(), has = (...w) => w.some(x=>n.includes(x));
+  if (p.type==='liability') return has('kart','card') ? 'credit-card' : has('hipot','mortgage') ? 'landmark' : 'hand-coins';
+  if (p.currency!=='PLN') return 'coins'; if (has('dom','house')) return 'home';
+  if (has('got','cash')) return 'banknote'; if (has('inwest','invest')) return 'line-chart'; if (has('samoch','car')) return 'car';
+  if (has('mieszk','flat','apartment')) return 'home'; if (has('oszcz','saving')) return 'piggy-bank'; return 'wallet';
+};
+function rateFor(cur,date){
+  if (cur==='PLN') return 1;
+  const exact = NW.rates.find(r=>r.currency===cur && r.date===date);
+  if (exact) return exact.rate;
+  const prior = NW.rates.filter(r=>r.currency===cur && r.date<=date).sort((a,b)=>a.date<b.date?1:-1)[0];
+  return prior ? prior.rate : 1;
+}
+const ENTRIES = NW.entries.map(e=>{
+  let assets=0, liabilities=0; const pv={};
+  PARTS.forEach(p=>{
+    const value = e.partValues[p.id] ?? 0, rate = rateFor(p.currency,e.exchangeRateDate), pln = value*rate;
+    pv[p.id] = {value,rate,pln};
+    if (p.type==='asset') assets += pln; else liabilities += pln;
+  });
+  return {id:e.id,date:e.date,ym:ymOf(e.date),pv,assets,liabilities,net:assets-liabilities};
+}).sort((a,b)=>a.ym-b.ym);
+const BY_YM = new Map(ENTRIES.map(e=>[e.ym,e]));
+const LAST = ENTRIES.at(-1), PREV = ENTRIES.at(-2);
+const ago = n => BY_YM.get(LAST.ym - n);
+const MONTHLY = ENTRIES.filter(e=>BY_YM.has(e.ym-1)).map(e=>({ym:e.ym,diff:e.net-BY_YM.get(e.ym-1).net}));
+
+function goalInfo(g){
+  const gp = PARTS.filter(p=>g.parts.includes(p.id));
+  const isMix = gp.some(p=>p.type==='asset') && gp.some(p=>p.type==='liability');
+  const val = en => gp.reduce((s,p)=>s + ((!isMix||p.type==='asset')?1:-1)*en.pv[p.id].pln,0);
+  const now = new Date();
+  const months = Math.max(1, ymOf(g.deadline) - (now.getFullYear()*12+now.getMonth()));
+  const cur = val(LAST), i = g.returnRate/1200;
+  const monthly = i>0 ? ((1+i)*g.value - cur*Math.pow(1+i,months)) / (((1+i)*(Math.pow(1+i,months)-1))/i) : (g.value-cur)/months;
+  const growth = g.value > cur, start = growth ? 0 : Math.max(...ENTRIES.map(val));
+  const progress = growth ? clamp(cur/g.value,0,1) : start===g.value ? 1 : clamp((start-cur)/(start-g.value),0,1);
+  const ref = ago(12) ?? ENTRIES[0], span = Math.max(1, LAST.ym-ref.ym), pace = (cur-val(ref))/span;
+  const onTrack = monthly>=0 ? pace>=monthly : pace<=monthly;
+  return {parts:gp,cur,months,monthly,progress,pace,onTrack,deadlineYm:ymOf(g.deadline)};
+}
+
+function yearsSummary(){
+  const out=[]; const ys=[...new Set(ENTRIES.map(e=>yOf(e.ym)))];
+  ys.forEach(y=>{
+    const es = ENTRIES.filter(e=>yOf(e.ym)===y || (yOf(e.ym)===y+1 && mOf(e.ym)===0));
+    if (es.length<2) return;
+    const f=es[0], l=es.at(-1), months=l.ym-f.ym; if(!months) return;
+    out.push({year:y,value:l.net-f.net,pct:f.net?(l.net-f.net)/Math.abs(f.net):0,avg:(l.net-f.net)/months,partial:months<12});
+  });
+  return out;
+}
+
+/* ---------- property model (mirrors PropertySummary / PropertyYears) ---------- */
+const PROPERTIES = RAW.properties;
+const catIcon = t => ({buy:'key-round',rent:'building',mortgage:'landmark',electricity:'zap',internetTv:'wifi',garbage:'trash-2',insurance:'shield-check',rentalIncome:'hand-coins',sell:'badge-dollar-sign',propertyTax:'scroll-text',tax:'scroll-text',otherCost:'receipt',otherIncome:'plus-circle',management:'briefcase',service:'wrench',gas:'flame',water:'droplets',heat:'thermometer',renovation:'paint-roller',equipment:'sofa',formalities:'file-text',garage:'car',security:'shield',reviews:'clipboard-check'})[t] || 'receipt';
+function propStats(p){
+  const cat = id => p.categories.find(c=>c.id===id);
+  const tx = p.transactions.map(t=>({...t,cat:cat(t.categoryId),ym:ymOf(t.date)})).sort((a,b)=>a.date<b.date?1:-1);
+  const byCat = new Map();
+  tx.forEach(t=>byCat.set(t.cat.id,{cat:t.cat,sum:(byCat.get(t.cat.id)?.sum||0)+t.value,count:(byCat.get(t.cat.id)?.count||0)+1}));
+  const cats=[...byCat.values()].sort((a,b)=>b.sum-a.sum);
+  const costSum = cats.filter(c=>c.cat.isCost).reduce((s,c)=>s+c.sum,0);
+  const incomeSum = cats.filter(c=>!c.cat.isCost).reduce((s,c)=>s+c.sum,0);
+  const buyTx = tx.filter(t=>t.cat.type==='buy'); const buySum = buyTx.reduce((s,t)=>s+t.value,0);
+  let rate=null, rateYearly=null;
+  if (buyTx.length){
+    const days=(new Date(tx[0].date)-new Date(buyTx.at(-1).date))/864e5;
+    if (days>0 && costSum){ rate=incomeSum/costSum; rateYearly=incomeSum/costSum/days*365.25; }
+  }
+  const minYm = tx.at(-1)?.ym, maxYm = tx[0]?.ym; const monthly=[];
+  for(let ym=minYm; ym<=maxYm; ym++){
+    const m = tx.filter(t=>t.ym===ym && t.cat.type!=='buy');
+    monthly.push({ym,income:m.filter(t=>!t.cat.isCost).reduce((s,t)=>s+t.value,0),cost:m.filter(t=>t.cat.isCost).reduce((s,t)=>s+t.value,0)});
+  }
+  const years=[...new Set(tx.map(t=>yOf(t.ym)))].sort().map(y=>{
+    const m=tx.filter(t=>yOf(t.ym)===y);
+    const costs=m.filter(t=>t.cat.isCost&&t.cat.type!=='buy').reduce((s,t)=>s+t.value,0);
+    const incomes=m.filter(t=>!t.cat.isCost).reduce((s,t)=>s+t.value,0);
+    return {year:y,costs,incomes,balance:incomes-costs,rate:buySum?(incomes-costs)/buySum:0};
+  });
+  return {tx,cats,costSum,incomeSum,buySum,rate,rateYearly,monthly,years,opCost:costSum-buySum};
+}
+
+/* ---------- charts ---------- */
+let CHARTS = [];
+function mount(id,opt,h){
+  const el=document.getElementById(id); if(!el) return null;
+  if (h) el.style.height = h+'px';
+  const c = echarts.init(el,null,{renderer:'canvas'}); c.setOption(opt); CHARTS.push(c); return c;
+}
+function base(extra={}){
+  const muted=css('--muted');
+  return Object.assign({
+    animationDuration:900, animationEasing:'cubicOut', animationDurationUpdate:600, animationEasingUpdate:'cubicInOut',
+    textStyle:{fontFamily:'Geist, system-ui, sans-serif',color:muted},
+    grid:{left:4,right:18,top:36,bottom:4,containLabel:true},
+    tooltip:{trigger:'axis',backgroundColor:css('--panel-solid'),borderColor:css('--border-strong'),borderWidth:1,padding:[10,12],
+      textStyle:{color:css('--text'),fontSize:12.5},extraCssText:'border-radius:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);',
+      axisPointer:{type:'line',lineStyle:{color:css('--border-strong'),type:'dashed'}},valueFormatter:v=>v==null?'—':fmt(v)},
+  },extra);
+}
+const xCat = (data,extra={}) => Object.assign({type:'category',data,boundaryGap:false,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css('--faint'),fontSize:11,hideOverlap:true}},extra);
+const yVal = (extra={}) => Object.assign({type:'value',splitNumber:4,axisLabel:{color:css('--faint'),fontSize:11,formatter:compact},splitLine:{lineStyle:{color:css('--border'),type:[4,4]}}},extra);
+const grad = (c,a1=.35,a2=0) => new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:alpha(c,a1)},{offset:1,color:alpha(c,a2)}]);
+const legend = () => ({top:0,left:0,icon:'roundRect',itemWidth:10,itemHeight:10,itemGap:16,textStyle:{color:css('--muted'),fontSize:12}});
+const kFmt = v => nf(0).format(v/1000)+t('k');
+
+/* ---------- state ---------- */
+const S = { range: 12, mainTab:'net', allocIdx: ENTRIES.length-1, showHidden:false, txFilter:'all', txQuery:'',
+  emails: JSON.parse(localStorage.getItem('ft-emails') || '{"newMonth":true,"news":false}') };
+const RANGES = () => [[6,'6M'],[12,t('r1y')],[24,t('r2y')],[0,t('rMax')]];
+const inRange = e => !S.range || e.ym > LAST.ym - S.range;
+
+/* ---------- shell ---------- */
+const NAV = () => [
+  {id:'dashboard',label:t('nav.dashboard'),icon:'layout-dashboard'},
+  {id:'data',label:t('nav.data'),icon:'table-2'},
+  {id:'parts',label:t('nav.parts'),icon:'layers'},
+  {id:'goals',label:t('nav.goals'),icon:'target'},
+];
+function applyStatic(){
+  document.documentElement.lang = LANG; document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>el.title=t(el.dataset.i18nTitle));
+}
+function notifText(n){
+  if (n.type==='maintenance') return t('notif.maintenance',{msg:n.message});
+  return I18N[LANG]['notif.'+n.type] && LANG!=='pl' ? t('notif.'+n.type) : n.message;
+}
+function renderShell(route){
+  const unread = RAW.notifications.filter(n=>!n.isRead).length;
+  document.getElementById('sidebar').innerHTML = `
+    <div class="brand"><div class="brand-mark"><i data-lucide="trending-up"></i></div>Fintrack<small>2.0</small></div>
+    <div class="nav-label">${t('sec.wealth')}</div>
+    <nav class="nav">${NAV().map(n=>`<a href="#/${n.id}" class="${route===n.id?'active':''}"><i data-lucide="${n.icon}"></i>${n.label}${n.id==='goals'?`<span class="pill">${NW.goals.length}</span>`:''}</a>`).join('')}</nav>
+    <div class="nav-label">${t('sec.properties')}</div>
+    <nav class="nav">${PROPERTIES.map((p,i)=>`<a href="#/property/${p.id}" class="${route==='property/'+p.id?'active':''}"><i data-lucide="${i?'building-2':'home'}"></i>${esc(p.name)}<span class="dot" style="background:${p.isActive?'var(--pos)':'var(--faint)'}"></span></a>`).join('')}
+      <a href="#/properties" class="${route==='properties'?'active':''}"><i data-lucide="settings-2"></i>${t('nav.manage')}</a></nav>
+    <div class="nav-label">${t('sec.other')}</div>
+    <nav class="nav"><a href="#/settings" class="${route==='settings'?'active':''}"><i data-lucide="settings"></i>${t('nav.settings')}</a>
+      <a href="#/proposal" class="${route==='proposal'?'active':''}"><i data-lucide="sparkles"></i>${t('nav.about')}</a></nav>
+    <div class="sidebar-foot"><a class="user" href="#/settings" style="text-decoration:none;color:inherit"><div class="avatar">KC</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">${RAW.mode==='private'?t('privateData'):t('demoMode')}</div><div class="faint" style="font-size:12px">PLN · ${t('langName')}</div></div><i data-lucide="chevrons-up-down" class="muted"></i></a></div>`;
+  document.getElementById('bottom-nav').innerHTML = [...NAV(),...PROPERTIES.slice(-1).map(p=>({id:'property/'+p.id,label:t('nav.property'),icon:'building-2'})),{id:'settings',label:t('nav.settings'),icon:'settings'}]
+    .map(n=>`<a href="#/${n.id}" class="${route===n.id?'active':''}"><i data-lucide="${n.icon}"></i>${n.label}</a>`).join('');
+  document.getElementById('notif-badge').style.display = unread ? '' : 'none';
+  document.getElementById('notif-pop').innerHTML = `<div class="cmdk-group">${t('notifications')}</div>` + RAW.notifications.map(n=>`
+    <div class="notif ${n.isRead?'':'unread'}"><i data-lucide="${n.type==='maintenance'?'wrench':'calendar-plus'}"></i><div>${esc(notifText(n))}<div class="faint" style="font-size:11.5px;margin-top:2px">${mLabel(ymOf(n.date))}</div></div></div>`).join('');
+}
+
+/* ---------- views ---------- */
+function pageHead(eyebrow,title,right=''){
+  return `<div class="page-head"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${right}</div></div>`;
+}
+const seg = (name,items,cur) => `<div class="seg" data-seg="${name}">${items.map(([v,l])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
+
+function viewDashboard(){
+  const d1 = LAST.net - PREV.net;
+  const periods = [1,3,6,12,24].map(n=>({n,l:t('months',{n}),e:ago(n)})).filter(x=>x.e);
+  const debt = LAST.liabilities/LAST.assets, ref12 = ago(12) ?? ENTRIES[0];
+  const debt12 = ref12.liabilities/ref12.assets;
+  const pace = (LAST.net-ref12.net)/Math.max(1,LAST.ym-ref12.ym);
+  const nextYm = LAST.ym+1;
+  return pageHead(`<i data-lucide="calendar"></i>${t('asOf',{m:mLong(LAST.ym)})}`,t('yourWealth'),
+      `<button class="btn" data-action="export"><i data-lucide="download"></i>${t('export')}</button>`) + `
+    <div class="banner"><div class="ic"><i data-lucide="calendar-plus"></i></div>
+      <div class="t">${t('banner',{m:mLong(nextYm),prev:mLabel(LAST.ym)})}</div>
+      <button class="btn sm primary" data-action="add-entry">${t('fill')}</button></div>
+    <section class="grid">
+      <div class="card hero s7" style="--i:0">
+        <div class="card-head" style="margin:0"><div class="card-title"><i data-lucide="gem"></i>${t('netWorth')}</div>${delta(d1)}</div>
+        <div class="big num"><span data-count="${LAST.net}">${nf(0).format(LAST.net)}</span><span class="cur">${t('curShort')}</span></div>
+        <div class="muted" style="font-size:13px;position:relative;z-index:1">${t('assets')} <b class="num" style="color:var(--text)">${fmt(LAST.assets)}</b> &nbsp;·&nbsp; ${t('liabilities')} <b class="num" style="color:var(--text)">${fmt(LAST.liabilities)}</b></div>
+        <div id="ch-spark" class="chart" style="height:96px;margin:8px -8px 0;position:relative;z-index:1"></div>
+        <div class="periods">${periods.map(p=>{const v=LAST.net-p.e.net;return `<div class="period"><div class="lbl">${p.l}</div><div class="v num ${tone(v)}">${signed(v)}</div><div class="p num faint">${p.e.net?pct(v/Math.abs(p.e.net)):'—'}</div></div>`}).join('')}</div>
+      </div>
+      <div class="s5 kpis">
+        ${kpi(1,t('assets'),'wallet','--pos',fmt(LAST.assets),`${delta(LAST.assets-PREV.assets)} ${t('mom')}`)}
+        ${kpi(2,t('liabilities'),'landmark','--neg',fmt(LAST.liabilities),`${delta(LAST.liabilities-PREV.liabilities,{invert:true})} ${t('mom')}`)}
+        ${kpi(3,t('debtRatio'),'gauge','--warn',nf(1).format(debt*100)+'%',`<div class="meter" style="width:100%"><i data-w="${clamp(debt,0,1)*100}"></i></div>${delta(debt-debt12,{invert:true,mode:'pp'})} ${t('yoy')}`)}
+        ${kpi(4,t('pace'),'rocket','--accent',signed(pace)+`<span class="muted" style="font-size:14px">${t('perMonth')}</span>`,`${t('forecast12')} <b class="num" style="color:var(--text)">${fmt(LAST.net+pace*12)}</b>`)}
+      </div>
+
+      <div class="card s12" style="--i:5">
+        <div class="card-head"><div><div class="card-title"><i data-lucide="area-chart"></i>${t('history')}</div><div class="card-sub">${t('historyHint')}</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${seg('mainTab',[['net',t('netWorth')],['asset',t('assets')],['liability',t('liabilities')]],S.mainTab)}${seg('range',RANGES(),S.range)}</div></div>
+        <div id="ch-main" class="chart" style="height:340px"></div>
+      </div>
+
+      <div class="card s7" style="--i:6">
+        <div class="card-head"><div><div class="card-title"><i data-lucide="waves"></i>${t('lastMonth')}</div><div class="card-sub">${mLabel(PREV.ym)} → ${mLabel(LAST.ym)} · ${t('lastMonthSub')}</div></div>${delta(d1)}</div>
+        <div id="ch-waterfall" class="chart" style="height:300px"></div>
+      </div>
+      <div class="card s5" style="--i:7">
+        <div class="card-head"><div><div class="card-title"><i data-lucide="pie-chart"></i>${t('allocation')}</div><div class="card-sub" id="alloc-sub"></div></div></div>
+        <div id="alloc"></div>
+        <div class="scrub"><i data-lucide="history" class="faint"></i><input type="range" id="alloc-range" min="0" max="${ENTRIES.length-1}" value="${S.allocIdx}" /><span class="num muted" id="alloc-lbl" style="width:70px;text-align:right"></span></div>
+      </div>
+
+      <div class="card s7" style="--i:8">
+        <div class="card-head"><div><div class="card-title"><i data-lucide="target"></i>${t('goals')}</div><div class="card-sub">${t('goalsSub')}</div></div><a class="btn sm ghost" href="#/goals">${t('all')}<i data-lucide="chevron-right"></i></a></div>
+        ${NW.goals.map(goalCard).join('')}
+      </div>
+      <div class="card s5" style="--i:9">
+        <div class="card-head"><div class="card-title"><i data-lucide="sparkles"></i>${t('insights')}</div><span class="faint" style="font-size:12px">${t('insightsSub')}</span></div>
+        ${insights()}
+      </div>
+
+      <div class="card s5" style="--i:10">
+        <div class="card-head"><div><div class="card-title"><i data-lucide="bar-chart-3"></i>${t('yoyTitle')}</div><div class="card-sub">${t('yoySub')}</div></div></div>
+        <div id="ch-years" class="chart" style="height:170px"></div>
+        <table class="simple" style="margin-top:6px"><thead><tr><th>${t('year')}</th><th>${t('change')}</th><th>%</th><th>${t('avgMonth')}</th></tr></thead><tbody>
+          ${yearsSummary().reverse().map(y=>`<tr><td>${y.year}${y.partial?' <span class="faint">*</span>':''}</td><td class="num ${tone(y.value)}">${signed(y.value)}</td><td class="num muted">${pct(y.pct)}</td><td class="num">${signed(y.avg)}</td></tr>`).join('')}
+        </tbody></table>
+      </div>
+      <div class="card s7" style="--i:11">
+        <div class="card-head"><div><div class="card-title"><i data-lucide="grid-3x3"></i>${t('heat')}</div><div class="card-sub">${t('heatSub')}</div></div></div>
+        <div id="ch-heat" class="chart"></div>
+      </div>
+    </section>`;
+}
+function kpi(i,label,icon,color,value,sub){
+  return `<div class="card kpi" style="--i:${i}"><div class="ic" style="background:color-mix(in srgb,var(${color}) 15%,transparent);color:var(${color})"><i data-lucide="${icon}"></i></div>
+    <div class="lbl">${label}</div><div class="v num">${value}</div><div class="sub">${sub}</div></div>`;
+}
+function goalCard(g){
+  const gi = goalInfo(g), color = gi.onTrack ? 'var(--pos)' : 'var(--warn)';
+  return `<div class="goal">
+    <div class="goal-top"><div><div class="goal-name">${esc(g.name)}</div><div class="faint" style="font-size:12px;margin-top:2px">${gi.parts.map(p=>esc(p.name)).join(', ')}${g.returnRate?t('assumedReturn',{r:nf(0).format(g.returnRate)}):''}</div></div>
+      <span class="status ${gi.onTrack?'ok':'warn'}">${gi.onTrack?t('onTrack'):t('attention')}</span></div>
+    <div class="progress"><i data-w="${gi.progress*100}" style="background:linear-gradient(90deg,${color},color-mix(in srgb,${color} 60%,white))"></i></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px" class="muted"><span class="num">${fmt(gi.cur)}</span><span class="num">${nf(0).format(gi.progress*100)}% · ${t('target')} ${fmt(g.value)}</span></div>
+    <div class="meta">
+      <div><div class="lbl">${t('deadline')}</div><div class="v">${mLabel(gi.deadlineYm)} <span class="faint" style="font-weight:400">· ${t('months',{n:gi.months})}</span></div></div>
+      <div><div class="lbl">${gi.monthly>=0?t('saveMonthly'):t('repayMonthly')}</div><div class="v num">${fmt(Math.abs(gi.monthly))}</div></div>
+      <div><div class="lbl">${t('currentPace')}</div><div class="v num" style="color:${color}">${signed(gi.pace)}</div></div>
+    </div></div>`;
+}
+function insights(){
+  const out=[]; const ref12 = ago(12) ?? ENTRIES[0];
+  const ch12 = LAST.net-ref12.net;
+  out.push(['trending-up','--pos',t('ins.change',{n:LAST.ym-ref12.ym,up:ch12>=0,amt:fmt(Math.abs(ch12)),pct:pct(ch12/Math.abs(ref12.net))})]);
+  const ath = ENTRIES.reduce((a,b)=>b.net>a.net?b:a);
+  out.push(ath===LAST ? ['trophy','--warn',t('ins.record')] : ['mountain','--warn',t('ins.below',{amt:fmt(ath.net-LAST.net),m:mLabel(ath.ym)})]);
+  const best = MONTHLY.reduce((a,b)=>b.diff>a.diff?b:a), worst = MONTHLY.reduce((a,b)=>b.diff<a.diff?b:a);
+  out.push(['calendar-check','--accent',t('ins.bestWorst',{best:mLong(best.ym),bv:signed(best.diff),worst:mLong(worst.ym),wv:signed(worst.diff)})]);
+  const liab = PARTS.filter(p=>p.type==='liability').map(p=>({p,d:LAST.pv[p.id].pln-ref12.pv[p.id].pln})).sort((a,b)=>a.d-b.d)[0];
+  if (liab && liab.d<0) out.push(['landmark','--neg',t('ins.liabDown',{name:esc(liab.p.name),amt:fmt(-liab.d),avg:fmt(-liab.d/12)})]);
+  PARTS.filter(p=>p.currency!=='PLN' && LAST.pv[p.id].value).forEach(p=>{ const v=LAST.pv[p.id];
+    out.push(['globe','--accent',t('ins.fx',{name:esc(p.name),val:fmt(v.value,p.currency),rate:nf(4).format(v.rate),pln:fmt(v.pln)})]); });
+  return out.slice(0,5).map(([ic,c,txt])=>`<div class="insight"><div class="ic" style="background:color-mix(in srgb,var(${c}) 14%,transparent);color:var(${c})"><i data-lucide="${ic}"></i></div><p>${txt}</p></div>`).join('');
+}
+
+function drawDashboardCharts(){
+  const accent=css('--accent'),pos=css('--pos'),neg=css('--neg');
+  const sp = ENTRIES.slice(-24);
+  mount('ch-spark',base({grid:{left:0,right:0,top:6,bottom:0},xAxis:{type:'category',show:false,boundaryGap:false,data:sp.map(e=>mLabel(e.ym))},yAxis:{type:'value',show:false,scale:true},
+    series:[{name:t('netWorth'),type:'line',smooth:.35,symbol:'none',data:sp.map(e=>+e.net.toFixed(2)),lineStyle:{width:2.4,color:accent},areaStyle:{color:grad(accent,.32)}}]}));
+  drawMain();
+  drawWaterfall();
+  drawAlloc();
+  const ys = yearsSummary();
+  mount('ch-years',base({grid:{left:4,right:4,top:18,bottom:4,containLabel:true},tooltip:{...base().tooltip,trigger:'item'},xAxis:xCat(ys.map(y=>y.year),{boundaryGap:true}),yAxis:yVal({show:false}),
+    series:[{name:t('change'),type:'bar',barWidth:'46%',data:ys.map(y=>({value:+y.value.toFixed(2),itemStyle:{color:y.value>=0?grad(pos,.95,.45):grad(neg,.45,.95),borderRadius:y.value>=0?[8,8,3,3]:[3,3,8,8]}})),
+      label:{show:true,position:'top',color:css('--muted'),fontSize:11,formatter:p=>(p.value>0?'+':'')+compact(p.value)}}]}));
+  drawHeat();
+}
+function drawMain(){
+  const el=document.getElementById('ch-main'); if(!el) return;
+  const old = CHARTS.find(c=>c.getDom()===el); if(old){old.dispose();CHARTS=CHARTS.filter(c=>c!==old);}
+  const es = ENTRIES.filter(inRange), x = es.map(e=>mLabel(e.ym));
+  const accent=css('--accent'),pos=css('--pos'),neg=css('--neg');
+  let series;
+  if (S.mainTab==='net'){
+    series=[
+      {name:t('netWorth'),type:'line',smooth:.3,symbol:'circle',symbolSize:6,showSymbol:false,data:es.map(e=>+e.net.toFixed(2)),lineStyle:{width:3,color:accent},itemStyle:{color:accent},areaStyle:{color:grad(accent,.3)},emphasis:{focus:'series'}},
+      {name:t('assets'),type:'line',smooth:.3,showSymbol:false,data:es.map(e=>+e.assets.toFixed(2)),lineStyle:{width:1.6,color:pos},itemStyle:{color:pos}},
+      {name:t('liabilities'),type:'line',smooth:.3,showSymbol:false,data:es.map(e=>+e.liabilities.toFixed(2)),lineStyle:{width:1.6,color:neg,type:[6,4]},itemStyle:{color:neg}},
+    ];
+  } else {
+    series = PARTS.filter(p=>p.type===S.mainTab && es.some(e=>e.pv[p.id].pln)).map(p=>({
+      name:p.name,type:'line',stack:'s',smooth:.3,showSymbol:false,data:es.map(e=>+e.pv[p.id].pln.toFixed(2)),
+      lineStyle:{width:1.2,color:partColor[p.id]},itemStyle:{color:partColor[p.id]},areaStyle:{color:grad(partColor[p.id],.55,.12)},emphasis:{focus:'series'}}));
+  }
+  mount('ch-main',base({legend:legend(),xAxis:xCat(x),yAxis:yVal({scale:S.mainTab==='net'}),series}));
+}
+function drawWaterfall(){
+  const items = PARTS.map(p=>{const d=LAST.pv[p.id].pln-PREV.pv[p.id].pln;return {p,d:p.type==='asset'?d:-d};}).filter(i=>Math.abs(i.d)>0.005).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const labels=[mLabel(PREV.ym),...items.map(i=>i.p.name),mLabel(LAST.ym)];
+  const baseD=[0], valD=[{value:+PREV.net.toFixed(2),itemStyle:{color:alpha(css('--muted'),.35),borderRadius:[8,8,0,0]}}];
+  let run=PREV.net;
+  items.forEach(i=>{const lo=Math.min(run,run+i.d);baseD.push(+lo.toFixed(2));run+=i.d;
+    const c=i.d>=0?css('--pos'):css('--neg');valD.push({value:+Math.abs(i.d).toFixed(2),raw:i.d,itemStyle:{color:grad(c,.95,.55),borderRadius:6}});});
+  baseD.push(0); valD.push({value:+LAST.net.toFixed(2),itemStyle:{color:grad(css('--accent'),.95,.5),borderRadius:[8,8,0,0]}});
+  const lows=[PREV.net,LAST.net,...baseD.slice(1,-1)], highs=[PREV.net,LAST.net,...baseD.slice(1,-1).map((b,i)=>b+valD[i+1].value)];
+  const mn=Math.min(...lows), mx=Math.max(...highs), pad=(mx-mn)*.25||1000;
+  mount('ch-waterfall',base({grid:{left:4,right:8,top:24,bottom:4,containLabel:true},
+    tooltip:{...base().tooltip,trigger:'item',formatter:p=>{const it=valD[p.dataIndex];return `<b>${esc(p.name)}</b><br/>${it.raw!==undefined?signed(it.raw):fmt(it.value)}`;}},
+    xAxis:xCat(labels,{boundaryGap:true,axisLabel:{color:css('--faint'),fontSize:11,interval:0,width:80,overflow:'truncate',rotate:document.getElementById('ch-waterfall').clientWidth<560?40:0}}),
+    yAxis:yVal({min:Math.floor((mn-pad)/1000)*1000,max:Math.ceil((mx+pad*.4)/1000)*1000,axisLabel:{color:css('--faint'),fontSize:11,showMinLabel:false,showMaxLabel:false,formatter:kFmt}}),
+    series:[{type:'bar',stack:'w',data:baseD,itemStyle:{color:'transparent'},emphasis:{disabled:true},tooltip:{show:false}},
+      {type:'bar',stack:'w',barWidth:'52%',data:valD,label:{show:true,position:'top',fontSize:11,color:css('--muted'),formatter:p=>{const it=valD[p.dataIndex];return it.raw!==undefined?(it.raw>0?'+':'−')+compact(Math.abs(it.raw)):kFmt(it.value);}}}]}));
+}
+let allocChart=null;
+function drawAlloc(){
+  const e = ENTRIES[S.allocIdx];
+  const assets = PARTS.filter(p=>p.type==='asset' && e.pv[p.id].pln>0), liabs = PARTS.filter(p=>p.type==='liability' && e.pv[p.id].pln>0);
+  document.getElementById('alloc-lbl').textContent = mLabel(e.ym);
+  document.getElementById('alloc-sub').textContent = t('allocSub',{m:mLong(e.ym)});
+  const box = document.getElementById('alloc');
+  if (!allocChart || allocChart.isDisposed()){
+    box.innerHTML = `<div class="alloc"><div id="ch-donut" style="height:200px"></div><div class="legend-list" id="alloc-list"></div></div><div id="liab-box"></div>`;
+    allocChart = mount('ch-donut',base({tooltip:{...base().tooltip,trigger:'item'},series:[]}));
+  }
+  allocChart.setOption({
+    title:{text:compact(e.assets),subtext:t('assetsLower'),left:'center',top:'40%',textStyle:{color:css('--text'),fontSize:20,fontWeight:600,fontFamily:'Geist'},subtextStyle:{color:css('--muted'),fontSize:11}},
+    series:[{type:'pie',radius:['66%','92%'],padAngle:2,itemStyle:{borderRadius:6},label:{show:false},emphasis:{scale:true,scaleSize:5},
+      data:assets.map(p=>({name:p.name,value:+e.pv[p.id].pln.toFixed(2),itemStyle:{color:partColor[p.id]}}))}]});
+  document.getElementById('alloc-list').innerHTML = assets.sort((a,b)=>e.pv[b.id].pln-e.pv[a.id].pln).map(p=>`<div class="li"><span class="sw" style="background:${partColor[p.id]}"></span><span>${esc(p.name)}</span><span class="num">${compact(e.pv[p.id].pln)}</span><span class="share num">${nf(1).format(e.pv[p.id].pln/e.assets*100)}%</span></div>`).join('');
+  document.getElementById('liab-box').innerHTML = liabs.length ? `<div style="margin-top:14px;display:flex;justify-content:space-between;font-size:12.5px"><span class="muted">${t('liabilities')}</span><span class="num">${fmt(e.liabilities)}</span></div>
+    <div class="stackbar">${liabs.map(p=>`<i title="${esc(p.name)}" style="flex-grow:${e.pv[p.id].pln};background:${partColor[p.id]}"></i>`).join('')}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px" class="muted">${liabs.map(p=>`<span style="display:flex;align-items:center;gap:6px"><span class="sw" style="background:${partColor[p.id]}"></span>${esc(p.name)} <span class="num" style="color:var(--text)">${compact(e.pv[p.id].pln)}</span></span>`).join('')}</div>` : '';
+}
+function drawHeat(){
+  const years=[...new Set(MONTHLY.map(m=>yOf(m.ym)))].sort();
+  const max=Math.max(...MONTHLY.map(m=>Math.abs(m.diff)));
+  const el=document.getElementById('ch-heat'); el.style.height=(years.length*46+40)+'px';
+  mount('ch-heat',base({grid:{left:4,right:4,top:4,bottom:4,containLabel:true},
+    tooltip:{...base().tooltip,trigger:'item',formatter:p=>`<b>${MONTHS_LONG()[p.value[0]]} ${years[p.value[1]]}</b><br/>${signed(p.value[2])}`},
+    xAxis:{type:'category',data:MONTHS(),position:'top',axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css('--faint'),fontSize:11},splitArea:{show:false}},
+    yAxis:{type:'category',data:years.map(String),inverse:true,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css('--faint'),fontSize:11}},
+    visualMap:{show:false,min:-max,max:max,inRange:{color:[css('--neg'),alpha(css('--muted'),.15),css('--pos')]}},
+    series:[{type:'heatmap',data:MONTHLY.map(m=>[mOf(m.ym),years.indexOf(yOf(m.ym)),+m.diff.toFixed(2)]),
+      itemStyle:{borderRadius:8,borderColor:css('--panel-solid'),borderWidth:3},
+      label:{show:el.clientWidth>520,fontSize:11,fontFamily:'Geist',color:'#fff',formatter:p=>(p.value[2]>0?'+':p.value[2]<0?'−':'')+nf(1).format(Math.abs(p.value[2])/1000)},
+      emphasis:{itemStyle:{borderColor:css('--text'),borderWidth:2}}}]}));
+}
+
+function viewData(){
+  const parts = PARTS.filter(p=>S.showHidden||p.isVisible), hidden = PARTS.filter(p=>!p.isVisible).length;
+  const rows = ENTRIES.slice().reverse();
+  return pageHead(t('data.eyebrow'),t('data.title'),
+    `${hidden?`<button class="btn" data-action="toggle-hidden"><i data-lucide="${S.showHidden?'eye-off':'eye'}"></i>${S.showHidden?t('hideHidden',{n:hidden}):t('showHidden',{n:hidden})}</button>`:''}<button class="btn primary" data-action="add-entry"><i data-lucide="plus"></i>${t('newEntry')}</button>`) + `
+    <div class="card" style="--i:0;padding:0;overflow:hidden">
+      <div class="table-wrap" style="border:0;border-radius:0"><table>
+        <thead><tr><th>${t('month')}</th>${parts.map(p=>`<th><span style="display:inline-flex;align-items:center;gap:6px"><span class="sw" style="background:${partColor[p.id]}"></span>${esc(p.name)}${p.currency!=='PLN'?` <span class="tag">${p.currency}</span>`:''}</span></th>`).join('')}<th>${t('assets')}</th><th>${t('liabilities')}</th><th>${t('net')}</th><th>${t('change')}</th></tr></thead>
+        <tbody>${rows.map(e=>{const prev=BY_YM.get(e.ym-1);return `<tr data-action="edit-entry" data-ym="${e.ym}">
+          <td><b>${mLabel(e.ym)}</b></td>
+          ${parts.map(p=>{const v=e.pv[p.id], pv=prev?.pv[p.id], d=pv?v.value-pv.value:0;
+            return `<td class="num">${v.value?nf(2).format(v.value):'<span class="faint">—</span>'}${p.currency!=='PLN'&&v.value?`<span class="sub">${fmt(v.pln)}</span>`:pv&&Math.abs(d)>0.005?`<span class="sub ${tone(d,p.type==='liability')}">${d>0?'+':'−'}${nf(0).format(Math.abs(d))}</span>`:''}</td>`}).join('')}
+          <td class="num">${fmt(e.assets)}</td><td class="num">${fmt(e.liabilities)}</td><td class="num total">${fmt(e.net)}</td>
+          <td>${prev?delta(e.net-prev.net):'<span class="faint">—</span>'}</td></tr>`}).join('')}</tbody>
+      </table></div></div>
+    <p class="faint" style="font-size:12.5px;margin-top:12px;display:flex;gap:8px;align-items:center"><i data-lucide="mouse-pointer-click"></i>${t('data.hint')}</p>`;
+}
+
+function viewParts(){
+  const block = type => {
+    const ps = PARTS.filter(p=>p.type===type), total = type==='asset'?LAST.assets:LAST.liabilities;
+    return `<div class="card s6" style="--i:${type==='asset'?0:1}">
+      <div class="card-head"><div><div class="card-title"><i data-lucide="${type==='asset'?'wallet':'landmark'}"></i>${type==='asset'?t('assets'):t('liabilities')}</div><div class="card-sub">${t('partsCount',{n:ps.length})} · ${fmt(total)}</div></div><button class="btn sm"><i data-lucide="plus"></i>${t('add')}</button></div>
+      ${ps.map(p=>{const v=LAST.pv[p.id];return `<div class="part" style="${p.isVisible?'':'opacity:.55'}">
+        <i data-lucide="grip-vertical" class="grip"></i>
+        <div class="ic" style="background:${alpha(partColor[p.id],.16)};color:${partColor[p.id]}"><i data-lucide="${partIcon(p)}"></i></div>
+        <div style="min-width:0"><div style="font-weight:600;display:flex;gap:8px;align-items:center">${esc(p.name)} <span class="tag">${p.currency}</span>${p.isVisible?'':'<i data-lucide="eye-off" class="faint" style="width:14px"></i>'}</div>
+          <div class="faint" style="font-size:12px;margin-top:2px">${total?nf(1).format(v.pln/total*100):0}% ${type==='asset'?t('shareAssets'):t('shareLiab')}</div></div>
+        <div style="text-align:right"><div class="num" style="font-weight:600">${fmt(v.value,p.currency)}</div>${p.currency!=='PLN'?`<div class="faint num" style="font-size:12px">${fmt(v.pln)}</div>`:''}</div>
+        <div class="spark" id="sp-${p.id}" style="height:36px"></div></div>`}).join('')}
+    </div>`;
+  };
+  return pageHead(t('parts.eyebrow'),t('parts.title')) + `<section class="grid">${block('asset')}${block('liability')}</section>`;
+}
+function drawPartsCharts(){
+  const es=ENTRIES.slice(-12);
+  PARTS.forEach(p=>mount('sp-'+p.id,{animationDuration:700,grid:{left:0,right:0,top:2,bottom:2},xAxis:{type:'category',show:false,boundaryGap:false,data:es.map(e=>e.ym)},yAxis:{type:'value',show:false,scale:true},
+    series:[{type:'line',smooth:.4,symbol:'none',data:es.map(e=>e.pv[p.id].pln),lineStyle:{width:1.8,color:partColor[p.id]},areaStyle:{color:grad(partColor[p.id],.25)}}]}));
+}
+
+function viewGoals(){
+  return pageHead(t('goals.eyebrow'),t('goals.title'),`<button class="btn primary"><i data-lucide="plus"></i>${t('newGoal')}</button>`) + `<section class="grid">
+    ${NW.goals.map((g,i)=>`<div class="card s6" style="--i:${i}">${goalCard(g)}<div id="gp-${g.id}" style="height:220px;margin-top:14px"></div></div>`).join('')}</section>`;
+}
+function drawGoalCharts(){
+  NW.goals.forEach(g=>{
+    const gi=goalInfo(g), gp=gi.parts, isMix = gp.some(p=>p.type==='asset') && gp.some(p=>p.type==='liability');
+    const val = en => gp.reduce((s,p)=>s + ((!isMix||p.type==='asset')?1:-1)*en.pv[p.id].pln,0);
+    const ymDate = ym => `${yOf(ym)}-${String(mOf(ym)+1).padStart(2,'0')}-01`;
+    const hist = ENTRIES.map(e=>[ymDate(e.ym),+val(e).toFixed(2)]);
+    const now=new Date(), nowYm=now.getFullYear()*12+now.getMonth(), i=g.returnRate/1200;
+    const plan=[[ymDate(LAST.ym),+gi.cur.toFixed(2)],[ymDate(nowYm),+gi.cur.toFixed(2)]]; let v=gi.cur;
+    for(let k=1;k<=gi.months;k++){ v=v*(1+i)+gi.monthly; if(k%3===0||k===gi.months) plan.push([ymDate(nowYm+k),+v.toFixed(2)]); }
+    mount('gp-'+g.id,base({legend:legend(),grid:{left:4,right:18,top:34,bottom:4,containLabel:true},
+      tooltip:{...base().tooltip,formatter:ps=>{const p0=ps[0];return `<b>${mLabel(ymOf(p0.value[0]))}</b><br/>`+ps.map(p=>`${p.marker}${p.seriesName}: ${fmt(p.value[1])}`).join('<br/>');}},
+      xAxis:{type:'time',axisLine:{show:false},axisTick:{show:false},splitLine:{show:false},axisLabel:{color:css('--faint'),fontSize:11,hideOverlap:true,formatter:v=>String(new Date(v).getFullYear())}},yAxis:yVal(),
+      series:[{name:t('histSeries'),type:'line',smooth:.3,showSymbol:false,data:hist,lineStyle:{width:2.4,color:css('--accent')},itemStyle:{color:css('--accent')},areaStyle:{color:grad(css('--accent'),.25)}},
+        {name:t('planSeries'),type:'line',smooth:.2,showSymbol:false,data:plan,lineStyle:{width:2,type:[6,5],color:css('--pos')},itemStyle:{color:css('--pos')},
+          markLine:{symbol:'none',silent:true,lineStyle:{color:css('--faint'),type:'dotted'},label:{color:css('--muted'),formatter:t('target'),position:'insideEndTop'},data:[{yAxis:g.value}]}}]}));
+  });
+}
+
+function viewProperties(){
+  if (!PROPERTIES.length) return pageHead(t('prop.eyebrow'),t('prop.title')) + `<div class="card" style="text-align:center;padding:56px 20px"><i data-lucide="building-2" class="faint" style="width:40px;height:40px"></i><h3 style="margin:14px 0 6px">${t('prop.emptyTitle')}</h3><p class="muted" style="margin:0 0 18px">${t('prop.emptyText')}</p><button class="btn primary"><i data-lucide="plus"></i>${t('addProperty')}</button></div>`;
+  return pageHead(t('prop.eyebrow'),t('prop.title'),`<button class="btn primary"><i data-lucide="plus"></i>${t('add')}</button>`) + `<section class="grid">
+    ${PROPERTIES.map((p,i)=>{const s=propStats(p);return `<a class="card s6 prop-card" style="--i:${i}" href="#/property/${p.id}">
+      <div class="card-head"><div class="card-title"><i data-lucide="${i?'building-2':'home'}"></i>${esc(p.name)}</div><span class="status ${p.isActive?'ok':'warn'}">${p.isActive?t('active'):t('inactive')}</span></div>
+      <div class="grid" style="gap:10px">${[[t('income'),s.incomeSum,'pos'],[t('costs'),s.costSum,'neg'],[t('transactions'),null,'']].map(([l,v,c])=>`<div class="s4"><div class="muted" style="font-size:12px">${l}</div><div class="num ${c}" style="font-weight:600;font-size:17px;margin-top:4px">${v===null?s.tx.length:fmt(v)}</div></div>`).join('')}</div></a>`}).join('')}</section>`;
+}
+function viewProperty(id){
+  const p = PROPERTIES.find(x=>x.id===id); if(!p) return viewProperties();
+  const s = propStats(p);
+  const k = (i,l,ic,c,v,sub='') => `<div class="card kpi s3" style="--i:${i}"><div class="ic" style="background:color-mix(in srgb,var(${c}) 15%,transparent);color:var(${c})"><i data-lucide="${ic}"></i></div><div class="lbl">${l}</div><div class="v num">${v}</div><div class="sub">${sub}</div></div>`;
+  const costs = s.cats.filter(c=>c.cat.isCost && c.cat.type!=='buy'), incomes = s.cats.filter(c=>!c.cat.isCost), maxC = Math.max(...costs.map(c=>c.sum),...incomes.map(c=>c.sum),1);
+  return pageHead(`<i data-lucide="${p.isActive?'circle-check':'circle-pause'}"></i>${p.isActive?t('active'):t('inactive')} · ${t('txCount',{n:s.tx.length})}`, esc(p.name),
+      `<button class="btn"><i data-lucide="upload"></i>${t('importCsv')}</button><button class="btn primary" data-action="add-tx"><i data-lucide="plus"></i>${t('transaction')}</button>`) + `
+    <section class="grid">
+      ${k(0,t('income'),'arrow-down-left','--pos',fmt(s.incomeSum),incomes.length?t('catCount',{n:incomes.length}):t('noIncome'))}
+      ${k(1,t('opCosts'),'arrow-up-right','--neg',fmt(s.opCost),s.buySum?t('plusPurchase',{amt:fmt(s.buySum)}):t('noPurchase'))}
+      ${k(2,t('balance'),'scale','--accent',signed(s.incomeSum-s.costSum),t('balanceSub'))}
+      ${s.incomeSum ? k(3,t('returnLbl'),'percent','--warn',s.rate!==null?nf(2).format(s.rate*100)+'%':'—',s.rateYearly!==null?t('perYear',{v:nf(2).format(s.rateYearly*100)}):t('addPurchaseHint'))
+        : k(3,t('avgCost'),'calendar-clock','--warn',fmt(s.opCost/Math.max(1,s.monthly.length))+`<span class="muted" style="font-size:14px">${t('perMonth')}</span>`,t('avgCostSub',{n:s.monthly.length}))}
+      <div class="card s8" style="--i:4"><div class="card-head"><div><div class="card-title"><i data-lucide="bar-chart-big"></i>${t('cashflow')}</div><div class="card-sub">${t('cashflowSub')}</div></div></div><div id="ch-cash" style="height:320px"></div></div>
+      <div class="card s4" style="--i:5"><div class="card-head"><div><div class="card-title"><i data-lucide="list-tree"></i>${t('whereMoney')}</div><div class="card-sub">${t('whereSub')}${s.buySum?t('purchaseSkipped',{amt:fmt(s.buySum)}):''}</div></div></div>
+        <div class="bars">${costs.map(c=>`<div class="row"><span style="display:flex;gap:8px;align-items:center;min-width:0"><i data-lucide="${catIcon(c.cat.type)}" class="faint" style="width:15px"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(catName(c.cat))}</span></span><div class="track"><i data-w="${c.sum/maxC*100}" style="background:linear-gradient(90deg,var(--neg),color-mix(in srgb,var(--neg) 55%,var(--warn)))"></i></div><span class="num" style="text-align:right">${fmt(c.sum)}</span></div>`).join('')}
+        ${incomes.map(c=>`<div class="row"><span style="display:flex;gap:8px;align-items:center"><i data-lucide="${catIcon(c.cat.type)}" class="faint" style="width:15px"></i>${esc(catName(c.cat))}</span><div class="track"><i data-w="${c.sum/maxC*100}" style="background:linear-gradient(90deg,var(--pos),color-mix(in srgb,var(--pos) 55%,var(--accent)))"></i></div><span class="num pos" style="text-align:right">${fmt(c.sum)}</span></div>`).join('')}</div></div>
+      <div class="card s7" style="--i:6"><div class="card-head"><div class="card-title"><i data-lucide="receipt"></i>${t('transactions')}</div>
+          <div class="input" style="width:260px"><i data-lucide="search"></i><input id="tx-q" placeholder="${t('txSearch')}" value="${esc(S.txQuery)}"/></div></div>
+        <div class="chips" id="tx-chips">${[['all',t('all')],['cost',t('costs')],['income',t('income')],...s.cats.slice(0,5).map(c=>[c.cat.id,catName(c.cat)])].map(([v,l])=>`<button class="chip ${S.txFilter===v?'on':''}" data-chip="${v}">${esc(l)}</button>`).join('')}</div>
+        <div class="tx-scroll" id="tx-list"></div></div>
+      <div class="card s5" style="--i:7"><div class="card-head"><div class="card-title"><i data-lucide="calendar-range"></i>${t('years')}</div></div>
+        <div id="ch-pyears" style="height:200px"></div>
+        <table class="simple"><thead><tr><th>${t('year')}</th><th>${t('income')}</th><th>${t('costs')}</th><th>${t('balance')}</th>${s.buySum?`<th>${t('returnLbl')}</th>`:''}</tr></thead><tbody>
+        ${s.years.slice().reverse().map(y=>`<tr><td>${y.year}</td><td class="num pos">${fmt(y.incomes)}</td><td class="num neg">${fmt(y.costs)}</td><td class="num">${signed(y.balance)}</td>${s.buySum?`<td class="num muted">${pct(y.rate,2)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+    </section>`;
+}
+function renderTx(p){
+  const s=propStats(p), q=S.txQuery.toLowerCase();
+  const list = s.tx.filter(x=>(S.txFilter==='all'||(S.txFilter==='cost'&&x.cat.isCost)||(S.txFilter==='income'&&!x.cat.isCost)||S.txFilter===x.cat.id)
+    && (!q || catName(x.cat).toLowerCase().includes(q) || x.cat.name.toLowerCase().includes(q) || (x.details||'').toLowerCase().includes(q) || fmt(x.value,'PLN',2).toLowerCase().includes(q) || mLong(x.ym).toLowerCase().includes(q)));
+  const groups = new Map(); list.forEach(x=>{ if(!groups.has(x.ym)) groups.set(x.ym,[]); groups.get(x.ym).push(x); });
+  document.getElementById('tx-list').innerHTML = list.length ? [...groups].map(([ym,ts])=>{const net=ts.reduce((a,x)=>a+(x.cat.isCost?-x.value:x.value),0);
+    return `<div class="tx-group"><h4><span>${mLong(ym)}</span><span class="num ${tone(net)}">${signed(net,'PLN',2)}</span></h4>${ts.map(x=>{const c=x.cat.isCost?'--neg':'--pos';return `
+      <div class="tx"><div class="ic" style="background:color-mix(in srgb,var(${c}) 13%,transparent);color:var(${c})"><i data-lucide="${catIcon(x.cat.type)}"></i></div>
+        <div style="min-width:0"><div style="font-weight:550">${esc(catName(x.cat))}</div><div class="d">${+x.date.slice(8,10)} ${MONTHS()[mOf(x.ym)]}${x.details?' · '+esc(x.details):''}</div></div>
+        <div class="num ${x.cat.isCost?'':'pos'}" style="font-weight:600">${x.cat.isCost?'−':'+'}${fmt(x.value,'PLN',2)}</div></div>`}).join('')}</div>`}).join('')
+    : `<div style="text-align:center;padding:48px 0" class="muted"><i data-lucide="search-x"></i><p>${t('noTx')}</p></div>`;
+  lucide.createIcons();
+}
+function drawPropertyCharts(p){
+  const s=propStats(p); let cum=0;
+  const pos=css('--pos'),neg=css('--neg'),accent=css('--accent');
+  mount('ch-cash',base({legend:legend(),xAxis:xCat(s.monthly.map(m=>mLabel(m.ym)),{boundaryGap:true}),yAxis:[yVal(),yVal({splitLine:{show:false}})],
+    series:[{name:t('income'),type:'bar',stack:'c',barMaxWidth:14,data:s.monthly.map(m=>+m.income.toFixed(2)),itemStyle:{color:grad(pos,.95,.6),borderRadius:[5,5,0,0]}},
+      {name:t('costs'),type:'bar',stack:'c',barMaxWidth:14,data:s.monthly.map(m=>-m.cost.toFixed(2)),itemStyle:{color:grad(neg,.6,.95),borderRadius:[0,0,5,5]}},
+      {name:t('cumBalance'),type:'line',yAxisIndex:1,smooth:.3,showSymbol:false,data:s.monthly.map(m=>+(cum+=m.income-m.cost).toFixed(2)),lineStyle:{width:2.4,color:accent},itemStyle:{color:accent}}]}));
+  mount('ch-pyears',base({legend:legend(),xAxis:xCat(s.years.map(y=>y.year),{boundaryGap:true}),yAxis:yVal(),
+    series:[{name:t('income'),type:'bar',barGap:'20%',barMaxWidth:22,data:s.years.map(y=>+y.incomes.toFixed(2)),itemStyle:{color:pos,borderRadius:[6,6,0,0]}},
+      {name:t('costs'),type:'bar',barMaxWidth:22,data:s.years.map(y=>+y.costs.toFixed(2)),itemStyle:{color:neg,borderRadius:[6,6,0,0]}}]}));
+  renderTx(p);
+}
+
+/* ---------- settings ---------- */
+function viewSettings(){
+  const sample = 1977993.78, today = new Date();
+  const dateFmt = new Intl.DateTimeFormat(LOCALE(),{day:'numeric',month:'long',year:'numeric'}).format(today);
+  const row = (title,sub,control) => `<div class="setting-row"><div style="min-width:0"><div style="font-weight:550">${title}</div>${sub?`<div class="muted" style="font-size:12.5px;margin-top:3px;line-height:1.45">${sub}</div>`:''}</div><div style="flex:none">${control}</div></div>`;
+  const sw = (key,on) => `<button class="switch ${on?'on':''}" role="switch" aria-checked="${on}" data-action="toggle-email" data-key="${key}"></button>`;
+  const theme = document.documentElement.dataset.theme;
+  return pageHead(t('set.eyebrow'),t('set.title')) + `<section class="grid">
+    <div class="card s7" style="--i:0"><div class="card-head"><div><div class="card-title"><i data-lucide="sliders-horizontal"></i>${t('prefs')}</div><div class="card-sub">${t('prefsSub')}</div></div></div>
+      <div class="setting-row" style="display:block"><div style="font-weight:550">${t('language')}</div><div class="muted" style="font-size:12.5px;margin:3px 0 12px;line-height:1.45">${t('languageHint')}</div>
+        <div class="lang-grid">${Object.entries(LANGS).map(([code,l])=>`<button class="lang-opt ${code===LANG?'on':''}" data-action="set-lang" data-v="${code}" lang="${code}"><span class="lang-code">${code.toUpperCase()}</span><span><b>${l.name}</b><span class="faint">${new Intl.NumberFormat(l.locale,{style:'currency',currency:'PLN',maximumFractionDigits:0}).format(sample)}</span></span>${code===LANG?'<i data-lucide="check-circle-2" class="lang-check"></i>':''}</button>`).join('')}</div></div>
+      ${row(t('theme'),'',`<div class="seg">${[['dark',t('dark'),'moon'],['light',t('light'),'sun']].map(([v,l,ic])=>`<button class="${theme===v?'on':''}" data-action="set-theme" data-v="${v}"><i data-lucide="${ic}" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"></i>${l}</button>`).join('')}</div>`)}
+      ${row(t('formatPreview'),`<span class="num">${fmt(sample,'PLN',2)}</span> · <span class="num">${pct(0.123)}</span> · ${dateFmt} · ${mLabel(LAST.ym)}`,'')}
+      ${row(t('baseCurrency'),t('baseCurrencyHint'),'<span class="tag" style="font-size:12px;padding:4px 9px">PLN</span>')}
+    </div>
+    <div class="s5" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="--i:1"><div class="card-head"><div class="card-title"><i data-lucide="mail"></i>${t('emailNotif')}</div></div>
+        ${row(t('newMonthEmail'),t('newMonthEmailSub'),sw('newMonth',S.emails.newMonth))}
+        ${row(t('newsEmail'),t('newsEmailSub'),sw('news',S.emails.news))}</div>
+      <div class="card" style="--i:2"><div class="card-head"><div><div class="card-title"><i data-lucide="database"></i>${t('yourData')}</div><div class="card-sub">${t('dataSub')}</div></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-action="export"><i data-lucide="download"></i>${t('exportCsv')}</button><button class="btn"><i data-lucide="upload"></i>${t('importCsvBtn')}</button></div></div>
+      <div class="card" style="--i:3"><div class="card-head"><div class="card-title"><i data-lucide="user-round"></i>${t('account')}</div></div>
+        ${row(t('changePassword'),t('changePasswordSub'),`<button class="btn sm"><i data-lucide="key-round"></i>${t('changePassword')}</button>`)}
+        ${row(`<span class="neg">${t('deleteAccount')}</span>`,t('deleteSub'),`<button class="btn sm" style="color:var(--neg);border-color:color-mix(in srgb,var(--neg) 40%,transparent)"><i data-lucide="trash-2"></i>${t('deleteAccount')}</button>`)}</div>
+    </div></section>`;
+}
+function setLang(code){
+  if (!LANGS[code] || code===LANG) return;
+  LANG = code; localStorage.setItem('ft-lang',code); applyStatic(); render(false); toast(t('toast.lang'));
+}
+
+function viewProposal(){
+  const P = {
+    pl:{rows:[
+      ['MUI 9 + Emotion + własne overrides','Tailwind CSS v4 + shadcn/ui','Komponenty Radix (dostępność, klawiatura) skopiowane do repo — pełna kontrola nad wyglądem, zero runtime CSS-in-JS, design tokeny jako zmienne CSS (jasny/ciemny motyw za darmo).'],
+      ['Nivo (line, bar, pie, heatmap)','Apache ECharts (echarts-for-react)','Płynne animacje przejść między zakresami, waterfall, heatmapa, dataZoom, canvas = szybko przy wielu punktach. Alternatywa bliższa shadcn: Recharts / shadcn Charts.'],
+      ['Redux Toolkit + ręczne serviceActions','TanStack Query (+ Zustand dla UI)','Cache, refetch, optimistic updates i stany loading/error bez boilerplate. Redux zostaje zbędny — stan serwera ≠ stan UI.'],
+      ['Formik + Yup','React Hook Form + Zod','Mniej re-renderów przy dużym formularzu wpisu, schematy Zod współdzielone z typami.'],
+      ['Teksty PL zaszyte w komponentach','i18next + react-i18next','Pliki pl.json / en.json, wybór języka w Ustawieniach, Intl do liczb i dat, liczba mnoga przez Intl.PluralRules; nazwy kategorii tłumaczone po polu type.'],
+      ['moment + numeral + date-fns','date-fns + Intl.NumberFormat','Jedna biblioteka dat (z locale pl/en); formatowanie walut natywne. Kilkaset kB mniej w bundlu.'],
+      ['@iconify + @mui/icons-material','lucide-react','Jeden spójny zestaw ikon, tree-shaking.'],
+      ['Carousel, simplebar, typewriter, react-helmet-async','— (usunięte)','Karuzele ukrywały kluczowe liczby; natywny scroll; React 19 obsługuje <title> natywnie.'],
+      ['Własne tabele (SimpleTable)','TanStack Table + virtualizacja','Arkusz wartości: sticky kolumny, sortowanie, edycja w komórce, nawigacja klawiaturą.'],
+      ['—','Motion, cmdk, sonner, vaul','Animacje layoutu, paleta poleceń ⌘K, toasty, natywne „bottom sheets” na mobile.'],
+      ['JavaScript + prop-types','TypeScript','Typy generowane z OpenAPI backendu (backend bez zmian); klucze tłumaczeń typowane.'],
+    ],ux:[
+      '<b>Wszystkie kluczowe liczby od razu</b> — wartość netto, aktywa, zobowiązania i zmiany 1/3/6/12/24 mies. są widoczne naraz (wcześniej ukryte w karuzeli).',
+      '<b>Nowe metryki z istniejących danych</b>: wskaźnik zadłużenia, tempo wzrostu i prognoza 12 mies., rekord wartości netto, najlepszy/najgorszy miesiąc, tempo realizacji celów.',
+      '<b>Waterfall „co się zmieniło”</b> — zamiast listy różnic widać, który składnik ile dołożył do zmiany netto.',
+      '<b>Struktura z suwakiem czasu</b> — jeden donut + pasek zobowiązań, przewijany po miesiącach (zamiast dwóch selectów dat).',
+      '<b>Cele z prognozą</b> — status „na dobrej drodze / wymaga uwagi” na podstawie realnego tempa z 12 mies. i wykres plan vs historia.',
+      '<b>Szybszy wpis miesięczny</b> — formularz w szufladzie, wstępnie wypełniony poprzednim miesiącem, z podglądem nowej wartości netto na żywo.',
+      '<b>Nieruchomości</b> — przepływy miesięczne + skumulowany bilans, ranking kosztów, transakcje grupowane po miesiącach z filtrami.',
+      '<b>Język polski i angielski</b> — wybór w Ustawieniach (lub ⌘K), domyślnie wg języka przeglądarki; zmienia teksty, miesiące i format liczb.',
+      '<b>Nawigacja</b> — paleta ⌘K, powiadomienia w popoverze, dolny pasek na mobile, ciemny/jasny motyw, respektowanie prefers-reduced-motion.',
+    ],plan:[
+      'Vite + TS + Tailwind/shadcn obok obecnego kodu, tokeny, layout i i18next (PL jako źródło, EN od pierwszego dnia).',
+      'Warstwa API: TanStack Query na istniejących endpointach (backend bez zmian), demo z mocków.',
+      'Strony po kolei: Przegląd → Wartości → Cele/Składniki → Nieruchomości → Ustawienia/Admin — każda od razu z kluczami tłumaczeń.',
+      'Usunięcie MUI/Nivo/Redux, testy Cypress na nowych selektorach (w obu językach).',
+      'Później, po stronie backendu: pole języka w ustawieniach użytkownika, aby e-maile i powiadomienia też były po angielsku.',
+    ]},
+    en:{rows:[
+      ['MUI 9 + Emotion + custom overrides','Tailwind CSS v4 + shadcn/ui','Radix components (accessibility, keyboard) copied into the repo — full control over the look, no runtime CSS-in-JS, design tokens as CSS variables (light/dark theme for free).'],
+      ['Nivo (line, bar, pie, heatmap)','Apache ECharts (echarts-for-react)','Smooth transitions between ranges, waterfall, heatmap, dataZoom; canvas stays fast with many points. Closer-to-shadcn alternative: Recharts / shadcn Charts.'],
+      ['Redux Toolkit + hand-written serviceActions','TanStack Query (+ Zustand for UI)','Caching, refetching, optimistic updates and loading/error states without boilerplate. Redux is no longer needed — server state ≠ UI state.'],
+      ['Formik + Yup','React Hook Form + Zod','Fewer re-renders in the large entry form; Zod schemas shared with types.'],
+      ['Polish texts hard-coded in components','i18next + react-i18next','pl.json / en.json files, language picker in Settings, Intl for numbers and dates, plurals via Intl.PluralRules; category names translated by their type field.'],
+      ['moment + numeral + date-fns','date-fns + Intl.NumberFormat','One date library (with pl/en locales); native currency formatting. A few hundred kB less in the bundle.'],
+      ['@iconify + @mui/icons-material','lucide-react','One consistent icon set, tree-shakable.'],
+      ['Carousel, simplebar, typewriter, react-helmet-async','— (removed)','Carousels hid key numbers; native scrolling; React 19 supports <title> natively.'],
+      ['Custom tables (SimpleTable)','TanStack Table + virtualization','Values sheet: sticky columns, sorting, in-cell editing, keyboard navigation.'],
+      ['—','Motion, cmdk, sonner, vaul','Layout animations, ⌘K command palette, toasts, native bottom sheets on mobile.'],
+      ['JavaScript + prop-types','TypeScript','Types generated from the backend OpenAPI (backend unchanged); typed translation keys.'],
+    ],ux:[
+      '<b>All key numbers at once</b> — net worth, assets, liabilities and 1/3/6/12/24-month changes are visible together (previously hidden in a carousel).',
+      '<b>New metrics from existing data</b>: debt-to-assets ratio, growth pace and 12-month forecast, record net worth, best/worst month, goal pace.',
+      '<b>“What changed” waterfall</b> — instead of a list of differences you see how much each account contributed to the net change.',
+      '<b>Allocation with a time slider</b> — one donut + liabilities bar you can scrub through months (instead of two date dropdowns).',
+      '<b>Goals with a forecast</b> — “on track / needs attention” based on your real 12-month pace, plus a plan vs history chart.',
+      '<b>Faster monthly entry</b> — a drawer form pre-filled with last month and a live preview of the new net worth.',
+      '<b>Properties</b> — monthly cash flow + cumulative balance, cost ranking, transactions grouped by month with filters.',
+      '<b>Polish and English</b> — chosen in Settings (or ⌘K), defaulting to the browser language; changes texts, months and number formats.',
+      '<b>Navigation</b> — ⌘K palette, notifications popover, bottom bar on mobile, dark/light theme, respects prefers-reduced-motion.',
+    ],plan:[
+      'Vite + TS + Tailwind/shadcn next to the current code: tokens, layout and i18next (Polish as the source, English from day one).',
+      'API layer: TanStack Query on the existing endpoints (backend unchanged), demo from mocks.',
+      'Pages one by one: Overview → Values → Goals/Accounts → Properties → Settings/Admin — each built with translation keys from the start.',
+      'Remove MUI/Nivo/Redux; Cypress tests on the new selectors (in both languages).',
+      'Later, on the backend: a language field in user settings so emails and notifications can be in English too.',
+    ]},
+  }[LANG];
+  return pageHead(t('about.eyebrow'),t('about.title')) + `<section class="grid">
+    <div class="card s7" style="--i:0"><div class="card-head"><div class="card-title"><i data-lucide="package"></i>${t('about.stack')}</div></div>
+      ${P.rows.map(([o,n,w])=>`<div class="cmp"><div class="old">${esc(o)}</div><i data-lucide="arrow-right" class="faint"></i><div class="new"><b>${esc(n)}</b><span>${esc(w)}</span></div></div>`).join('')}</div>
+    <div class="card s5 prose" style="--i:1"><div class="card-head"><div class="card-title"><i data-lucide="sparkles"></i>${t('about.ux')}</div></div>
+      <ul>${P.ux.map(u=>`<li>${u}</li>`).join('')}</ul>
+      <div class="card-title" style="margin-top:18px"><i data-lucide="route"></i>${t('about.plan')}</div>
+      <ul>${P.plan.map((s,i)=>`<li><b>${i+1}.</b> ${esc(s)}</li>`).join('')}</ul></div>
+  </section>`;
+}
+
+/* ---------- entry drawer ---------- */
+function openEntry(ym){
+  const editing = ym !== undefined, src = editing ? BY_YM.get(ym) : LAST, target = editing ? ym : LAST.ym+1;
+  const parts = PARTS.filter(p=>p.isVisible || src.pv[p.id].value);
+  document.getElementById('drawer').innerHTML = `
+    <div class="drawer-head"><div><div class="eyebrow">${editing?t('editEntry'):t('newEntry')}</div><h2 style="margin:0;font-size:22px;letter-spacing:-.03em">${mLong(target)}</h2></div><button class="icon-btn" data-action="close-all"><i data-lucide="x"></i></button></div>
+    <div class="drawer-body">
+      ${editing?'':`<div class="hint-box"><i data-lucide="wand-2"></i><div>${t('copiedHint',{m:mLabel(src.ym)})}</div></div>`}
+      ${['asset','liability'].map(ty=>`<div class="nav-label" style="padding-left:0">${ty==='asset'?t('assets'):t('liabilities')}</div>
+        ${parts.filter(p=>p.type===ty).map(p=>`<div class="field"><label><span style="display:flex;gap:8px;align-items:center"><span class="sw" style="background:${partColor[p.id]}"></span>${esc(p.name)}</span><span class="faint num" data-was="${p.id}">${t('was',{v:fmt(src.pv[p.id].value,p.currency,2)})}</span></label>
+          <div class="input"><i data-lucide="${partIcon(p)}"></i><input type="number" step="100" data-part="${p.id}" value="${src.pv[p.id].value.toFixed(2)}"/><span class="tag">${p.currency}</span></div></div>`).join('')}`).join('')}
+    </div>
+    <div class="drawer-foot"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="muted" style="font-size:12px">${t('newNet')}</div><div class="num" style="font-size:22px;font-weight:600" id="pv-net"></div></div><div id="pv-delta"></div></div>
+      <div style="display:flex;gap:10px"><button class="btn" style="flex:1;justify-content:center" data-action="close-all">${t('cancel')}</button><button class="btn primary" style="flex:2;justify-content:center" data-action="save-entry"><i data-lucide="check"></i>${t('saveEntry')}</button></div></div>`;
+  const update = () => {
+    let net=0; document.querySelectorAll('#drawer [data-part]').forEach(inp=>{const p=PARTS.find(x=>x.id===inp.dataset.part);const v=(+inp.value||0)*LAST.pv[p.id].rate;net+=p.type==='asset'?v:-v;});
+    PARTS.filter(p=>!parts.includes(p)).forEach(p=>net+=(p.type==='asset'?1:-1)*src.pv[p.id].pln);
+    document.getElementById('pv-net').textContent=fmt(net,'PLN',2);
+    const ref = editing ? BY_YM.get(ym-1) ?? src : LAST;
+    document.getElementById('pv-delta').innerHTML=delta(net-ref.net)+`<div class="faint" style="font-size:11px;text-align:right;margin-top:4px">${t('vs')} ${mLabel(ref.ym)}</div>`;
+    lucide.createIcons();
+  };
+  document.getElementById('drawer').oninput = update; update();
+  openLayer('drawer'); setTimeout(()=>document.querySelector('#drawer [data-part]')?.focus(),350);
+}
+
+/* ---------- command palette ---------- */
+const CMDS = () => [
+  ...NAV().map(n=>({g:t('g.goto'),label:n.label,icon:n.icon,run:()=>go(n.id)})),
+  ...PROPERTIES.map(p=>({g:t('g.props'),label:p.name,icon:'building-2',run:()=>go('property/'+p.id)})),
+  {g:t('g.goto'),label:t('nav.settings'),icon:'settings',run:()=>go('settings')},
+  {g:t('g.goto'),label:t('nav.about'),icon:'sparkles',run:()=>go('proposal')},
+  {g:t('g.actions'),label:t('cmd.newEntry'),icon:'plus',hint:'N',run:()=>openEntry()},
+  {g:t('g.actions'),label:t('cmd.lang'),icon:'languages',hint:'L',run:()=>setLang(LANG==='pl'?'en':'pl')},
+  {g:t('g.actions'),label:t('cmd.theme'),icon:'sun-moon',hint:'T',run:toggleTheme},
+  {g:t('g.actions'),label:t('cmd.export'),icon:'download',run:()=>toast(t('toast.export'))},
+  ...PARTS.map(p=>({g:t('g.parts'),label:`${p.name} — ${fmt(LAST.pv[p.id].value,p.currency)}`,icon:partIcon(p),run:()=>go('parts')})),
+];
+let cmdSel=0, cmdItems=[];
+function renderCmdk(){
+  const q=document.getElementById('cmdk-q').value.toLowerCase();
+  cmdItems=CMDS().filter(c=>c.label.toLowerCase().includes(q)); cmdSel=clamp(cmdSel,0,Math.max(0,cmdItems.length-1));
+  let g='';
+  document.getElementById('cmdk-list').innerHTML = cmdItems.map((c,i)=>{const head=c.g!==g?`<div class="cmdk-group">${c.g}</div>`:'';g=c.g;
+    return head+`<div class="cmdk-item ${i===cmdSel?'sel':''}" data-cmd="${i}"><i data-lucide="${c.icon}"></i>${esc(c.label)}${c.hint?`<span class="hint"><kbd>${c.hint}</kbd></span>`:''}</div>`}).join('') || `<div class="muted" style="padding:24px;text-align:center">${t('noResults')}</div>`;
+  lucide.createIcons();
+  document.querySelector('.cmdk-item.sel')?.scrollIntoView({block:'nearest'});
+}
+function openCmdk(){ document.getElementById('cmdk-q').value=''; cmdSel=0; renderCmdk(); openLayer('cmdk'); setTimeout(()=>document.getElementById('cmdk-q').focus(),30); }
+
+/* ---------- overlays / misc ---------- */
+function openLayer(id){ closeAll(); document.getElementById('overlay').classList.add('open'); document.getElementById(id).classList.add('open'); }
+function closeAll(){ ['overlay','cmdk','drawer','notif-pop'].forEach(i=>document.getElementById(i).classList.remove('open')); }
+let toastT; function toast(msg){ const el=document.getElementById('toast'); el.querySelector('span').textContent=msg; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2200); }
+function setTheme(v){ document.documentElement.dataset.theme = v; localStorage.setItem('ft-theme',v); render(false); }
+function toggleTheme(){ setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'); }
+function countUp(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const to=+el.dataset.count, from=to*.9, t0=performance.now(), dur=1100;
+    const step=ts=>{const k=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-k,4); el.textContent=nf(0).format(from+(to-from)*e); if(k<1) requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+}
+function animateBars(){ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-w]').forEach(el=>el.style.width=el.dataset.w+'%'))); }
+
+/* ---------- router ---------- */
+const route = () => (location.hash.replace(/^#\/?/,'') || 'dashboard');
+const go = r => { location.hash = '#/'+r; };
+function render(animate=true){
+  const r = route();
+  CHARTS.forEach(c=>c.dispose()); CHARTS=[]; allocChart=null;
+  const paint = () => {
+    renderShell(r);
+    const v=document.getElementById('view');
+    if (r==='dashboard') v.innerHTML=viewDashboard();
+    else if (r==='data') v.innerHTML=viewData();
+    else if (r==='parts') v.innerHTML=viewParts();
+    else if (r==='goals') v.innerHTML=viewGoals();
+    else if (r==='properties') v.innerHTML=viewProperties();
+    else if (r.startsWith('property/')) v.innerHTML=viewProperty(r.split('/')[1]);
+    else if (r==='settings') v.innerHTML=viewSettings();
+    else if (r==='proposal') v.innerHTML=viewProposal();
+    else { go('dashboard'); return; }
+    if (!animate) v.querySelectorAll('.card,.banner').forEach(c=>c.style.animation='none');
+    lucide.createIcons();
+    if (r==='dashboard'){ drawDashboardCharts(); if(animate) countUp(); }
+    if (r==='parts') drawPartsCharts();
+    if (r==='goals') drawGoalCharts();
+    if (r.startsWith('property/')){ const p=PROPERTIES.find(x=>x.id===r.split('/')[1]); if(p) drawPropertyCharts(p); }
+    animateBars();
+  };
+  if (animate && document.startViewTransition) document.startViewTransition(paint); else paint();
+  if (animate) window.scrollTo({top:0});
+}
+window.addEventListener('hashchange',()=>{ S.txFilter='all'; S.txQuery=''; closeAll(); render(); });
+window.addEventListener('resize',()=>CHARTS.forEach(c=>c.resize()));
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const segBtn=e.target.closest('[data-seg] button');
+  if (segBtn){ const k=segBtn.parentElement.dataset.seg; S[k]=k==='range'?+segBtn.dataset.v:segBtn.dataset.v;
+    segBtn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===segBtn)); drawMain(); return; }
+  const chip=e.target.closest('[data-chip]');
+  if (chip){ S.txFilter=chip.dataset.chip; document.querySelectorAll('[data-chip]').forEach(c=>c.classList.toggle('on',c===chip)); renderTx(PROPERTIES.find(x=>x.id===route().split('/')[1])); return; }
+  const cmd=e.target.closest('[data-cmd]'); if (cmd){ const c=cmdItems[+cmd.dataset.cmd]; closeAll(); c.run(); return; }
+  const a=e.target.closest('[data-action]'); if(!a) { if(!e.target.closest('#notif-pop')) document.getElementById('notif-pop').classList.remove('open'); return; }
+  const act=a.dataset.action;
+  if (act==='cmdk') openCmdk();
+  else if (act==='theme') toggleTheme();
+  else if (act==='set-theme') setTheme(a.dataset.v);
+  else if (act==='set-lang') setLang(a.dataset.v);
+  else if (act==='toggle-email'){ const k=a.dataset.key; S.emails[k]=!S.emails[k]; localStorage.setItem('ft-emails',JSON.stringify(S.emails));
+    a.classList.toggle('on',S.emails[k]); a.setAttribute('aria-checked',S.emails[k]); toast(t('toast.setting')); }
+  else if (act==='add-entry') openEntry();
+  else if (act==='edit-entry') openEntry(+a.dataset.ym);
+  else if (act==='close-all') closeAll();
+  else if (act==='save-entry'){ closeAll(); toast(t('toast.saved')); }
+  else if (act==='toggle-hidden'){ S.showHidden=!S.showHidden; render(false); }
+  else if (act==='export') toast(t('toast.export'));
+  else if (act==='add-tx') toast(t('toast.tx'));
+  else if (act==='notif'){ e.stopPropagation(); document.getElementById('notif-pop').classList.toggle('open'); }
+});
+document.addEventListener('input',e=>{
+  if (e.target.id==='alloc-range'){ S.allocIdx=+e.target.value; drawAlloc(); }
+  if (e.target.id==='tx-q'){ S.txQuery=e.target.value; renderTx(PROPERTIES.find(x=>x.id===route().split('/')[1])); }
+  if (e.target.id==='cmdk-q'){ cmdSel=0; renderCmdk(); }
+});
+document.addEventListener('keydown',e=>{
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+  if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmdk(); return; }
+  if (e.key==='Escape'){ closeAll(); return; }
+  if (document.getElementById('cmdk').classList.contains('open')){
+    if (e.key==='ArrowDown'){ e.preventDefault(); cmdSel=Math.min(cmdItems.length-1,cmdSel+1); renderCmdk(); }
+    if (e.key==='ArrowUp'){ e.preventDefault(); cmdSel=Math.max(0,cmdSel-1); renderCmdk(); }
+    if (e.key==='Enter' && cmdItems[cmdSel]){ const c=cmdItems[cmdSel]; closeAll(); c.run(); }
+    return;
+  }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k==='n') openEntry();
+  if (k==='t') toggleTheme();
+  if (k==='l') setLang(LANG==='pl'?'en':'pl');
+});
+
+const saved = localStorage.getItem('ft-theme'); if (saved) document.documentElement.dataset.theme = saved;
+applyStatic();
+render();
+</script>
+</body>
+</html>

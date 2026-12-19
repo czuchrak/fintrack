@@ -20,6 +20,10 @@ public class User
 
     [Required] [MaxLength(3)] public string Currency { get; set; }
 
+    [Required] [MaxLength(5)] public string Language { get; set; } = User.DefaultLanguage;
+
+    public const string DefaultLanguage = "pl";
+
     public virtual ICollection<NetWorthEntry> NetWorthEntries { get; set; }
 
     public virtual ICollection<NetWorthGoal> NetWorthGoals { get; set; }
