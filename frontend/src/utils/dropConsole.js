@@ -3,8 +3,7 @@
  * It is important to call this file at the beginning of the app.
  */
 const console = (function (oldCons) {
-  // eslint-disable-next-line no-undef
-  let drop = "true" === process.env.REACT_APP_PROD_MODE;
+    let drop = "true" === import.meta.env.VITE_PROD_MODE;
 
   let newCons = { ...oldCons };
   window.consol = oldCons; // A quick handle to enable all console logs again. In browser > developer tools > console tab: {window.console = window.consol}

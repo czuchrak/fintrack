@@ -14,8 +14,10 @@ export default function Card(theme) {
     },
     MuiCardHeader: {
       defaultProps: {
-        titleTypographyProps: { variant: 'h6' },
-        subheaderTypographyProps: { variant: 'body2' }
+        slotProps: {
+          title: { variant: 'h6' },
+          subheader: { variant: 'body2' }
+        }
       },
       styleOverrides: {
         root: {

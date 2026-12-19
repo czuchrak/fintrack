@@ -11,32 +11,49 @@ export default function Button(theme) {
         },
         sizeLarge: {
           height: 48
-        },
-        containedInherit: {
-          color: theme.palette.grey[800],
-          boxShadow: theme.customShadows.z8,
-          '&:hover': {
-            backgroundColor: theme.palette.grey[400]
+        }
+      },
+      variants: [
+        {
+          props: { variant: 'contained', color: 'inherit' },
+          style: {
+            color: theme.palette.grey[800],
+            boxShadow: theme.customShadows.z8,
+            '&:hover': {
+              backgroundColor: theme.palette.grey[400]
+            }
           }
         },
-        containedPrimary: {
-          boxShadow: theme.customShadows.primary
-        },
-        containedSecondary: {
-          boxShadow: theme.customShadows.secondary
-        },
-        outlinedInherit: {
-          border: `1px solid ${theme.palette.grey[500_32]}`,
-          '&:hover': {
-            backgroundColor: theme.palette.action.hover
+        {
+          props: { variant: 'contained', color: 'primary' },
+          style: {
+            boxShadow: theme.customShadows.primary
           }
         },
-        textInherit: {
-          '&:hover': {
-            backgroundColor: theme.palette.action.hover
+        {
+          props: { variant: 'contained', color: 'secondary' },
+          style: {
+            boxShadow: theme.customShadows.secondary
+          }
+        },
+        {
+          props: { variant: 'outlined', color: 'inherit' },
+          style: {
+            border: `1px solid ${theme.palette.grey[500_32]}`,
+            '&:hover': {
+              backgroundColor: theme.palette.action.hover
+            }
+          }
+        },
+        {
+          props: { variant: 'text', color: 'inherit' },
+          style: {
+            '&:hover': {
+              backgroundColor: theme.palette.action.hover
+            }
           }
         }
-      }
+      ]
     }
   };
 }

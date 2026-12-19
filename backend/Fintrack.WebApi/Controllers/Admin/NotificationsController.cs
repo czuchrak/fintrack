@@ -1,56 +1,43 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.Admin.Commands.AddNotification;
-using Fintrack.App.Functions.Admin.Commands.DeleteNotification;
-using Fintrack.App.Functions.Admin.Commands.DuplicateNotification;
-using Fintrack.App.Functions.Admin.Commands.UpdateNotification;
-using Fintrack.App.Functions.Admin.Models;
-using Fintrack.App.Functions.Admin.Queries.GetNotifications;
-using MediatR;
+using Fintrack.App.Features.Admin;
+using Fintrack.App.Features.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.Admin;
 
-[Route("api/admin/[controller]")]
-public class NotificationsController : BaseController
+public class NotificationsController(IAdminService adminService) : AdminBaseController
 {
-    private readonly IMediator _mediator;
-
-    public NotificationsController(
-        IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
-    public async Task<IEnumerable<NotificationModel>> Get()
+    public async Task<IEnumerable<NotificationModel>> Get(CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new GetNotificationsQuery { UserId = UserId });
+        return await adminService.GetNotificationsAsync(UserId, cancellationToken);
     }
 
     [HttpPost]
-    public async Task Post(NotificationModel model)
+    public async Task Post(NotificationModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new AddNotificationCommand { Model = model, UserId = UserId });
+        await adminService.AddNotificationAsync(UserId, model, cancellationToken);
     }
 
     [HttpPut]
-    public async Task Put(NotificationModel model)
+    public async Task Put(NotificationModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new UpdateNotificationCommand { Model = model, UserId = UserId });
+        await adminService.UpdateNotificationAsync(UserId, model, cancellationToken);
     }
 
     [HttpPost]
     [Route("[action]")]
-    public async Task Duplicate(Guid id)
+    public async Task Duplicate(Guid id, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DuplicateNotificationCommand { NotificationId = id, UserId = UserId });
+        await adminService.DuplicateNotificationAsync(UserId, id, cancellationToken);
     }
 
     [HttpDelete]
-    public async Task Delete(Guid id)
+    public async Task Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteNotificationCommand { NotificationId = id, UserId = UserId });
+        await adminService.DeleteNotificationAsync(UserId, id, cancellationToken);
     }
 }

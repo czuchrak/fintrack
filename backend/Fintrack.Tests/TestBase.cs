@@ -8,6 +8,7 @@ namespace Fintrack.Tests;
 public class TestBase
 {
     protected const string UserId = "1234";
+    protected const string OtherUserId = "5678";
     private readonly DbContextOptions<DatabaseContext> _contextOptions;
 
     protected TestBase()

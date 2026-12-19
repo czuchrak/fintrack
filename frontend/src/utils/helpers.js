@@ -1,6 +1,6 @@
 import moment from "moment";
-import "moment/locale/pl";
-import pl from "date-fns/locale/pl";
+import "moment/dist/locale/pl";
+import { pl } from "date-fns/locale/pl";
 
 export function getFnsLocale() {
   return pl;
@@ -95,22 +95,25 @@ export function checkPreviousMonthFromCurrentEntry(
 
 export function handleChartRange(x, chartRange, currentDate) {
   switch (chartRange) {
-    case "last12months":
+    case "last12months": {
       const last12Date = new Date(currentDate);
       return (
         x.date >= getDate(last12Date.setYear(last12Date.getFullYear() - 1))
       );
-    case "thisyear":
+    }
+    case "thisyear": {
       const thisYearDate = new Date();
       thisYearDate.setMonth(0, 1);
       return x.date >= getDate(thisYearDate);
-    case "lastyear":
+    }
+    case "lastyear": {
       const startDate = new Date();
       startDate.setYear(startDate.getFullYear() - 1);
       startDate.setMonth(0, 1);
       const endDate = new Date();
       endDate.setMonth(0, 1);
       return x.date >= getDate(startDate) && x.date < getDate(endDate);
+    }
     case "max":
     default:
       return true;

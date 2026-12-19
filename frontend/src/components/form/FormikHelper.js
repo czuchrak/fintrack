@@ -8,11 +8,20 @@ const ValidationSchema = (fields) => {
   );
 };
 
+const getInitialValues = (fields, entity) => {
+  return Object.fromEntries(
+    fields.map((field) => [
+      field.name,
+      field.value ?? (entity && entity[field.name]) ?? field.default,
+    ])
+  );
+};
+
 export function useForm(onCloseForm, onSave, entity, fields) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   const formik = useFormik({
-    initialValues: {},
+    initialValues: getInitialValues(fields, entity),
     validationSchema: ValidationSchema(fields),
     onSubmit: async (values) => {
       handleCloseForm();
@@ -24,12 +33,7 @@ export function useForm(onCloseForm, onSave, entity, fields) {
 
   useEffect(() => {
     if (!formik.isSubmitting) {
-      fields.forEach((field) => {
-        formik.initialValues[field.name] =
-          field.value ?? (entity && entity[field.name]) ?? field.default;
-      });
-
-      formik.resetForm();
+      formik.resetForm({ values: getInitialValues(fields, entity) });
       setIsLoaded(true);
     }
   }, [entity]);

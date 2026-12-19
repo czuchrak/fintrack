@@ -1,23 +1,16 @@
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.NetWorth.Models;
-using Fintrack.App.Functions.NetWorth.Queries.GetNetWorthModel;
-using MediatR;
+using Fintrack.App.Features.NetWorth;
+using Fintrack.App.Features.NetWorth.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.NetWorth;
 
-public class NetWorthController : BaseController
+public class NetWorthController(INetWorthService netWorthService) : VerifiedUserController
 {
-    private readonly IMediator _mediator;
-
-    public NetWorthController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
-    public async Task<NetWorthModel> Get()
+    public async Task<NetWorthModel> Get(CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new GetNetWorthModelQuery { UserId = UserId });
+        return await netWorthService.GetAsync(UserId, cancellationToken);
     }
 }

@@ -1,7 +1,5 @@
-using System.Linq;
-using System.Security.Claims;
+using Fintrack.Security;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -10,29 +8,25 @@ namespace Fintrack.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public abstract class BaseController : Controller
+public abstract class BaseController : ControllerBase, IActionFilter
 {
-    protected string UserId { get; private set; }
+    protected string UserId => User.GetUserId();
 
-    public override void OnActionExecuting(ActionExecutingContext ctx)
+    [NonAction]
+    public void OnActionExecuting(ActionExecutingContext context)
     {
-        base.OnActionExecuting(ctx);
-        UserId = GetUserId(HttpContext);
+        if (string.IsNullOrEmpty(UserId)) context.Result = Forbid();
     }
 
-    private static string GetUserId(HttpContext context)
+    [NonAction]
+    public void OnActionExecuted(ActionExecutedContext context)
     {
-        return GetClaimValue(context, "user_id");
-    }
-
-    protected static string GetEmail(HttpContext context)
-    {
-        return GetClaimValue(context, "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress");
-    }
-
-    private static string GetClaimValue(HttpContext context, string type)
-    {
-        var identity = context.User.Identity as ClaimsIdentity;
-        return identity.Claims.First(x => x.Type == type).Value;
     }
 }
+
+[Authorize(Policy = Policies.VerifiedEmail)]
+public abstract class VerifiedUserController : BaseController;
+
+[Authorize(Policy = Policies.Admin)]
+[Route("api/admin/[controller]")]
+public abstract class AdminBaseController : BaseController;

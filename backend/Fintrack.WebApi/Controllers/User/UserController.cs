@@ -1,85 +1,81 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.Profile.Commands.DeleteUser;
-using Fintrack.App.Functions.Profile.Commands.GetOrCreateUser;
-using Fintrack.App.Functions.Profile.Commands.ImportUserData;
-using Fintrack.App.Functions.Profile.Commands.MarkNotificationAsRead;
-using Fintrack.App.Functions.Profile.Commands.SendUserMessage;
-using Fintrack.App.Functions.Profile.Commands.SetMailVerificationSent;
-using Fintrack.App.Functions.Profile.Commands.SetSetting;
-using Fintrack.App.Functions.Profile.Models;
-using Fintrack.App.Functions.Profile.Queries.ExportUserData;
+using Fintrack.App.Features.Profile;
+using Fintrack.App.Features.Profile.Models;
 using Fintrack.App.Models;
-using MediatR;
+using Fintrack.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Fintrack.Controllers.User;
 
-public class UserController(IMediator mediator) : BaseController
+public class UserController(IProfileService profileService, IUserDataService userDataService) : BaseController
 {
     [HttpGet]
-    public async Task<UserModel> Get()
+    public async Task<UserModel> Get(CancellationToken cancellationToken)
     {
-        return await mediator.Send(new GetOrCreateUserCommand
-        {
-            Email = GetEmail(HttpContext),
-            UserId = UserId
-        });
+        return await profileService.GetOrCreateUserAsync(UserId, User.GetEmail(), cancellationToken);
     }
 
     [HttpDelete]
-    public async Task Delete()
+    public async Task Delete(CancellationToken cancellationToken)
     {
-        await mediator.Send(new DeleteUserCommand { UserId = UserId });
+        await profileService.DeleteUserAsync(UserId, cancellationToken);
     }
 
     [HttpPost]
     [Route("message")]
-    public async Task Message(MessageModel message)
+    [EnableRateLimiting(RateLimitPolicies.Contact)]
+    public async Task Message(MessageModel message, CancellationToken cancellationToken)
     {
-        await mediator.Send(new SendUserMessageCommand { Model = message, UserId = UserId });
+        await profileService.SendMessageAsync(UserId, User.GetEmail(), message, cancellationToken);
     }
 
     [HttpPost]
     [Route("notifications/[action]")]
-    public async Task MarkAsRead(Guid notificationId)
+    public async Task MarkAsRead(Guid notificationId, CancellationToken cancellationToken)
     {
-        await mediator.Send(new MarkNotificationAsReadCommand { NotificationId = notificationId, UserId = UserId });
+        await profileService.MarkNotificationAsReadAsync(UserId, notificationId, cancellationToken);
     }
 
     [HttpPost]
     [Route("settings")]
-    public async Task Settings(string name, bool value)
+    public async Task Settings(string name, bool value, CancellationToken cancellationToken)
     {
-        await mediator.Send(new SetSettingCommand { UserId = UserId, Name = name, Value = value });
+        await profileService.SetSettingAsync(UserId, name, value, cancellationToken);
     }
 
     [HttpPost]
     [Route("mailVerificationSent")]
-    public async Task SetMailVerificationSent()
+    public async Task SetMailVerificationSent(CancellationToken cancellationToken)
     {
-        await mediator.Send(new SetMailVerificationSentCommand { UserId = UserId });
+        await profileService.SetMailVerificationSentAsync(UserId, cancellationToken);
     }
 
     [HttpGet("export")]
-    public async Task<IActionResult> Export()
+    [EnableRateLimiting(RateLimitPolicies.DataTransfer)]
+    public async Task<IActionResult> Export(CancellationToken cancellationToken)
     {
-        var fileModel = await mediator.Send(new ExportUserDataQuery { UserId = UserId });
+        var fileModel = await userDataService.ExportAsync(UserId, cancellationToken);
         return File(fileModel.Content, fileModel.ContentType, fileModel.FileName);
     }
 
     [HttpPost("import")]
-    public async Task<IActionResult> Import(IFormFile file)
+    [EnableRateLimiting(RateLimitPolicies.DataTransfer)]
+    [RequestSizeLimit(UserDataService.MaxFileSize + 64 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = UserDataService.MaxFileSize + 64 * 1024)]
+    public async Task<IActionResult> Import(IFormFile file, CancellationToken cancellationToken)
     {
         if (file == null || file.Length == 0) return BadRequest("File not selected or empty.");
+        if (file.Length > UserDataService.MaxFileSize) return BadRequest("File is too large.");
 
         using var memoryStream = new MemoryStream();
-        await file.CopyToAsync(memoryStream);
-        var fileContent = memoryStream.ToArray();
+        await file.CopyToAsync(memoryStream, cancellationToken);
 
-        var result = await mediator.Send(new ImportUserDataCommand { UserId = UserId, FileContent = fileContent });
+        var result = await userDataService.ImportAsync(UserId, memoryStream.ToArray(), cancellationToken);
 
         return Ok(new
         {

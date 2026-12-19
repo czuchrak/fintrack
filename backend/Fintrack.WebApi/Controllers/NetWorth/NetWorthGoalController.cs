@@ -1,38 +1,29 @@
-﻿using System;
+using System;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.NetWorth.Commands.AddNetWorthGoal;
-using Fintrack.App.Functions.NetWorth.Commands.RemoveNetWorthGoal;
-using Fintrack.App.Functions.NetWorth.Commands.UpdateNetWorthGoal;
-using Fintrack.App.Functions.NetWorth.Models;
-using MediatR;
+using Fintrack.App.Features.NetWorth;
+using Fintrack.App.Features.NetWorth.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.NetWorth;
 
-public class NetWorthGoalController : BaseController
+public class NetWorthGoalController(INetWorthService netWorthService) : VerifiedUserController
 {
-    private readonly IMediator _mediator;
-
-    public NetWorthGoalController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpPost]
-    public async Task Post(NetWorthGoalModel model)
+    public async Task Post(NetWorthGoalModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new AddNetWorthGoalCommand { Model = model, UserId = UserId });
+        await netWorthService.AddGoalAsync(UserId, model, cancellationToken);
     }
 
     [HttpPut]
-    public async Task Put(NetWorthGoalModel model)
+    public async Task Put(NetWorthGoalModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new UpdateNetWorthGoalCommand { Model = model, UserId = UserId });
+        await netWorthService.UpdateGoalAsync(UserId, model, cancellationToken);
     }
 
     [HttpDelete]
-    public async Task Delete(Guid id)
+    public async Task Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new RemoveNetWorthGoalCommand { GoalId = id, UserId = UserId });
+        await netWorthService.RemoveGoalAsync(UserId, id, cancellationToken);
     }
 }

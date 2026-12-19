@@ -1,33 +1,27 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.Admin.Queries.GetExchangeRates;
-using Fintrack.App.Functions.Worker.Commands.FillExchangeRates;
+using Fintrack.App.Features.Admin;
 using Fintrack.App.Models;
-using MediatR;
+using Fintrack.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Fintrack.Controllers.Admin;
 
-[Route("api/admin/[controller]")]
-public class RatesController : BaseController
+public class RatesController(IAdminService adminService) : AdminBaseController
 {
-    private readonly IMediator _mediator;
-
-    public RatesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
-    public async Task<IEnumerable<ExchangeRateModel>> GetRates()
+    public async Task<IEnumerable<ExchangeRateModel>> GetRates(CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new GetExchangeRatesQuery { UserId = UserId });
+        return await adminService.GetExchangeRatesAsync(UserId, cancellationToken);
     }
 
     [HttpPost]
-    public async Task<IActionResult> FillExchangeRates()
+    [EnableRateLimiting(RateLimitPolicies.AdminHeavy)]
+    public async Task<IActionResult> FillExchangeRates(CancellationToken cancellationToken)
     {
-        await _mediator.Send(new FillExchangeRatesCommand { FillAll = true });
+        await adminService.RefillExchangeRatesAsync(UserId, cancellationToken);
         return Ok();
     }
 }

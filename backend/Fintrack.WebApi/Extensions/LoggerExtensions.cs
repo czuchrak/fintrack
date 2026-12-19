@@ -14,10 +14,6 @@ public static class LoggerExtensions
     {
         var isDevelopment = environmentName is "Development";
         var dbLog = configuration.GetConnectionString("Database");
-        var sinkOpts = new MSSqlServerSinkOptions { TableName = "Logs" };
-        var columnOpts = new ColumnOptions();
-        columnOpts.Store.Remove(StandardColumn.Properties);
-        columnOpts.Store.Remove(StandardColumn.MessageTemplate);
 
         if (isDevelopment)
             logger = logger.WriteTo.Console();
@@ -25,6 +21,13 @@ public static class LoggerExtensions
             logger = logger
                 .MinimumLevel.Warning()
                 .MinimumLevel.Override("Fintrack", LogEventLevel.Information);
+
+        if (string.IsNullOrWhiteSpace(dbLog)) return logger;
+
+        var sinkOpts = new MSSqlServerSinkOptions { TableName = "Logs" };
+        var columnOpts = new ColumnOptions();
+        columnOpts.Store.Remove(StandardColumn.Properties);
+        columnOpts.Store.Remove(StandardColumn.MessageTemplate);
 
         return logger
             .WriteTo.MSSqlServer(

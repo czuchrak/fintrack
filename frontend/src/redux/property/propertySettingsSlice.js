@@ -27,23 +27,24 @@ export const propertySettingsSlice = createSlice({
       state.error = null;
     },
   },
-  extraReducers: {
-    [fetchData.pending]: (state) => {
-      state.error = null;
-      state.isLoading = true;
-    },
-    [fetchData.fulfilled]: (state, action) => {
-      state.data = action.payload;
-      state.dataFetched = true;
-      state.error = null;
-      state.isLoading = false;
-    },
-    [fetchData.rejected]: (state, action) => {
-      state.data = [];
-      state.dataFetched = false;
-      state.error = action.error.message;
-      state.isLoading = false;
-    },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchData.pending, (state) => {
+        state.error = null;
+        state.isLoading = true;
+      })
+      .addCase(fetchData.fulfilled, (state, action) => {
+        state.data = action.payload;
+        state.dataFetched = true;
+        state.error = null;
+        state.isLoading = false;
+      })
+      .addCase(fetchData.rejected, (state, action) => {
+        state.data = [];
+        state.dataFetched = false;
+        state.error = action.error.message;
+        state.isLoading = false;
+      });
   },
 });
 

@@ -1,7 +1,10 @@
 using Fintrack.App.Models;
+using MailKit;
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Options;
 using MimeKit;
+using MimeKit.Text;
 
 namespace Fintrack.App.Mails;
 
@@ -35,21 +38,27 @@ public class MailSender(IOptions<MailSettings> mailSettingsAccessor) : IMailSend
         var mail = new MimeMessage();
         mail.From.Add(MailboxAddress.Parse(_mailSettings.ContactMail));
         mail.To.Add(new MailboxAddress(AppName, emailTo));
-        mail.ReplyTo.Add(MailboxAddress.Parse(replyTo));
-        mail.Subject = subject;
-
-        mail.Body = new TextPart("html")
+        if (MailboxAddress.TryParse(replyTo, out var replyToAddress))
+            mail.ReplyTo.Add(replyToAddress);
+        mail.Subject = SanitizeSubject(subject);
+        mail.Body = new TextPart(TextFormat.Plain)
         {
-            Text = message.Replace("\n", "<br/>")
+            Text = message
         };
 
         return mail;
     }
 
+    private static string SanitizeSubject(string subject)
+    {
+        return new string((subject ?? string.Empty).Where(c => !char.IsControl(c)).ToArray()).Trim();
+    }
+
     private async Task SendMail(MimeMessage mail, CancellationToken cancellationToken)
     {
         using var client = new SmtpClient();
-        await client.ConnectAsync(_mailSettings.SmtpHost, _mailSettings.SmtpPort, true, cancellationToken);
+        await client.ConnectAsync(_mailSettings.SmtpHost, _mailSettings.SmtpPort, SecureSocketOptions.SslOnConnect,
+            cancellationToken);
         await client.AuthenticateAsync(_mailSettings.ContactMail, _mailSettings.SmtpPassword, cancellationToken);
         await client.SendAsync(mail, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);

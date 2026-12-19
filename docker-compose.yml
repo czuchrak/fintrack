@@ -1,11 +1,10 @@
-version: "3.8"
-
 services:
     db:
-      image: "mcr.microsoft.com/azure-sql-edge"
+      image: "mcr.microsoft.com/mssql/server:2025-latest"
+      platform: linux/amd64
       ports:
-        - "1433:1433"
+        - "127.0.0.1:1433:1433"
       restart: unless-stopped
       environment:
-        SA_PASSWORD: "S3cur3P@ssW0rd!"
+        MSSQL_SA_PASSWORD: "${FINTRACK_SA_PASSWORD:?Set FINTRACK_SA_PASSWORD in the .env file next to docker-compose.yml}"
         ACCEPT_EULA: "Y"

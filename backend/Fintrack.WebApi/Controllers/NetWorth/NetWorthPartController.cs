@@ -1,47 +1,37 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.NetWorth.Commands.AddNetWorthPart;
-using Fintrack.App.Functions.NetWorth.Commands.ChangeNetWorthPartsOrder;
-using Fintrack.App.Functions.NetWorth.Commands.RemoveNetWorthPart;
-using Fintrack.App.Functions.NetWorth.Commands.UpdateNetWorthPart;
-using Fintrack.App.Functions.NetWorth.Models;
-using MediatR;
+using Fintrack.App.Features.NetWorth;
+using Fintrack.App.Features.NetWorth.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.NetWorth;
 
-public class NetWorthPartController : BaseController
+public class NetWorthPartController(INetWorthService netWorthService) : VerifiedUserController
 {
-    private readonly IMediator _mediator;
-
-    public NetWorthPartController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpPost]
-    public async Task Post(NetWorthPartModel model)
+    public async Task Post(NetWorthPartModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new AddNetWorthPartCommand { Model = model, UserId = UserId });
+        await netWorthService.AddPartAsync(UserId, model, cancellationToken);
     }
 
     [HttpPut]
-    public async Task Put(NetWorthPartModel model)
+    public async Task Put(NetWorthPartModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new UpdateNetWorthPartCommand { Model = model, UserId = UserId });
+        await netWorthService.UpdatePartAsync(UserId, model, cancellationToken);
     }
 
     [HttpDelete]
-    public async Task Delete(Guid id)
+    public async Task Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new RemoveNetWorthPartCommand { PartId = id, UserId = UserId });
+        await netWorthService.RemovePartAsync(UserId, id, cancellationToken);
     }
 
     [HttpPost]
     [Route("[action]")]
-    public async Task Order(IEnumerable<Guid> ids)
+    public async Task Order(IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new ChangeNetWorthPartsOrderCommand { PartIds = ids, UserId = UserId });
+        await netWorthService.ChangePartsOrderAsync(UserId, ids, cancellationToken);
     }
 }

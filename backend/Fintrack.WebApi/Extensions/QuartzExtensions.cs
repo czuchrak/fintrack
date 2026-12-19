@@ -1,4 +1,4 @@
-﻿using Fintrack.App.Jobs;
+using Fintrack.App.Jobs;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Quartz;
@@ -13,8 +13,6 @@ public static class QuartzExtensions
 
         services.AddQuartz(q =>
         {
-            q.UseMicrosoftDependencyInjectionJobFactory();
-
             q.AddJob<FillExchangeRatesJob>(settings.FillExchangeRatesJob1Cron, "-1");
             q.AddJob<FillExchangeRatesJob>(settings.FillExchangeRatesJob2Cron, "-2");
             q.AddJob<RemoveUnnecessaryRatesJob>(settings.RemoveUnnecessaryRatesJobCron);
@@ -25,7 +23,7 @@ public static class QuartzExtensions
         services.AddQuartzHostedService(options => { options.WaitForJobsToComplete = true; });
     }
 
-    private static void AddJob<T>(this IServiceCollectionQuartzConfigurator q, string cron, string suffix = null)
+    private static void AddJob<T>(this IQuartzBuilder q, string cron, string suffix = null)
         where T : IJob
     {
         var name = typeof(T).Name + suffix;

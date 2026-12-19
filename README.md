@@ -38,18 +38,18 @@ See demo <a href="https://fintrack.app/demo" target="_blank">here</a>.
 
 ## Tech Stack
 
-**Client:** React, Redux
+**Client:** React, Redux, Vite
 
-**Server:** .NET 6
+**Server:** .NET 11
 
 **Database:** MS SQL Server
 
 ## Run locally
 
 1. Install <a href="https://git-scm.com" target="_blank">Git</a>, <a href="https://nodejs.org" target="_blank">
-   Node.js</a>, <a href="https://www.docker.com" target="_blank">Docker</a>
-   and <a href="https://dotnet.microsoft.com/en-us/download/dotnet/6.0" target="_blank">
-   .NET 6</a> on your machine.
+   Node.js (LTS)</a>, <a href="https://www.docker.com" target="_blank">Docker</a>
+   and <a href="https://dotnet.microsoft.com/en-us/download/dotnet/11.0" target="_blank">
+   .NET 11</a> on your machine.
 
 2. Clone the repo
    ```sh
@@ -59,16 +59,28 @@ See demo <a href="https://fintrack.app/demo" target="_blank">here</a>.
    ```sh
    cd fintrack
    ```
-4. Run database
+4. Choose a local SQL Server password and run the database
    ```sh
-   docker-compose up --build
+   echo "FINTRACK_SA_PASSWORD=<your-strong-password>" > .env
+   docker compose up -d
    ```
-5. Run application
+5. Store the connection string in user secrets (it is not committed to the repository)
+   ```sh
+   cd backend/Fintrack.WebApi
+   dotnet user-secrets set "ConnectionStrings:Database" "Data Source=localhost;Initial Catalog=fintrack;Uid=sa;Password=<your-strong-password>;TrustServerCertificate=true"
+   ```
+6. Run the frontend dev server (in a separate terminal)
+   ```sh
+   cd frontend
+   npm install
+   npm run dev
+   ```
+7. Run the application
    ```sh
    cd backend/Fintrack.WebApi
    dotnet run
    ```
-6. Open website
+8. Open website
    ```html
    https://localhost:5001
    ```

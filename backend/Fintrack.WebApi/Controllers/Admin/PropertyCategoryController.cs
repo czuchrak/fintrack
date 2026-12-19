@@ -1,39 +1,29 @@
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.Admin.Commands.AddPropertyCategory;
-using Fintrack.App.Functions.Admin.Commands.UpdatePropertyCategory;
-using Fintrack.App.Functions.Admin.Models;
-using Fintrack.App.Functions.Admin.Queries.GetPropertyCategories;
-using MediatR;
+using Fintrack.App.Features.Admin;
+using Fintrack.App.Features.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.Admin;
 
-[Route("api/admin/[controller]")]
-public class PropertyCategoryController : BaseController
+public class PropertyCategoryController(IAdminService adminService) : AdminBaseController
 {
-    private readonly IMediator _mediator;
-
-    public PropertyCategoryController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
-    public async Task<IEnumerable<PropertyCategoryModel>> GetCategories()
+    public async Task<IEnumerable<PropertyCategoryModel>> GetCategories(CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new GetPropertyCategoriesQuery { UserId = UserId });
+        return await adminService.GetPropertyCategoriesAsync(UserId, cancellationToken);
     }
 
     [HttpPost]
-    public async Task Post(PropertyCategoryModel model)
+    public async Task Post(PropertyCategoryModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new AddPropertyCategoryCommand { Model = model, UserId = UserId });
+        await adminService.AddPropertyCategoryAsync(UserId, model, cancellationToken);
     }
 
     [HttpPut]
-    public async Task Put(PropertyCategoryModel model)
+    public async Task Put(PropertyCategoryModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new UpdatePropertyCategoryCommand { Model = model, UserId = UserId });
+        await adminService.UpdatePropertyCategoryAsync(UserId, model, cancellationToken);
     }
 }

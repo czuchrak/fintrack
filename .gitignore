@@ -56,3 +56,7 @@ Thumbs.db
 .vs/*
 .vs/Fintrack/xs/project-cache/Fintrack-Debug.json
 .vs/Fintrack/xs/UserPrefs.xml
+/backend/Fintrack.sln.DotSettings.user
+
+# Local secrets for docker-compose
+/.env

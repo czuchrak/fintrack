@@ -1,20 +1,12 @@
-﻿using Fintrack.App.Functions.Worker.Commands.RemoveUnnecessaryRates;
-using MediatR;
+using Fintrack.App.Features.Rates;
 using Quartz;
 
 namespace Fintrack.App.Jobs;
 
-public class RemoveUnnecessaryRatesJob : IJob
+public class RemoveUnnecessaryRatesJob(IExchangeRateService exchangeRateService) : IJob
 {
-    private readonly IMediator _mediator;
-
-    public RemoveUnnecessaryRatesJob(IMediator mediator)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        _mediator = mediator;
-    }
-
-    public async Task Execute(IJobExecutionContext context)
-    {
-        await _mediator.Send(new RemoveUnnecessaryRatesCommand());
+        await exchangeRateService.RemoveUnnecessaryRatesAsync(cancellationToken);
     }
 }

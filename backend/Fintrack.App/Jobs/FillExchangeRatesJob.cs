@@ -1,13 +1,12 @@
-﻿using Fintrack.App.Functions.Worker.Commands.FillExchangeRates;
-using MediatR;
+using Fintrack.App.Features.Rates;
 using Quartz;
 
 namespace Fintrack.App.Jobs;
 
-public class FillExchangeRatesJob(IMediator mediator) : IJob
+public class FillExchangeRatesJob(IExchangeRateService exchangeRateService) : IJob
 {
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        await mediator.Send(new FillExchangeRatesCommand());
+        await exchangeRateService.FillRatesAsync(cancellationToken: cancellationToken);
     }
 }

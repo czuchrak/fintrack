@@ -1,26 +1,17 @@
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.Admin.Models;
-using Fintrack.App.Functions.Admin.Queries.GetUsers;
-using MediatR;
+using Fintrack.App.Features.Admin;
+using Fintrack.App.Features.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.Admin;
 
-[Route("api/admin/[controller]")]
-public class UsersController : BaseController
+public class UsersController(IAdminService adminService) : AdminBaseController
 {
-    private readonly IMediator _mediator;
-
-    public UsersController(
-        IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
-    public async Task<IEnumerable<UserModel>> GetUsers()
+    public async Task<IEnumerable<UserModel>> GetUsers(CancellationToken cancellationToken)
     {
-        return await _mediator.Send(new GetUsersQuery { UserId = UserId });
+        return await adminService.GetUsersAsync(UserId, cancellationToken);
     }
 }

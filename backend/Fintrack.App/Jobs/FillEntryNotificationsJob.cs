@@ -1,13 +1,12 @@
-﻿using Fintrack.App.Functions.Worker.Commands.FillEntryNotifications;
-using MediatR;
+using Fintrack.App.Features.Worker;
 using Quartz;
 
 namespace Fintrack.App.Jobs;
 
-public class FillEntryNotificationsJob(IMediator mediator) : IJob
+public class FillEntryNotificationsJob(IWorkerService workerService) : IJob
 {
-    public async Task Execute(IJobExecutionContext context)
+    public async ValueTask Execute(IJobExecutionContext context, CancellationToken cancellationToken)
     {
-        await mediator.Send(new FillEntryNotificationsCommand());
+        await workerService.FillEntryNotificationsAsync(cancellationToken);
     }
 }

@@ -1,32 +1,24 @@
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.Admin.Commands.DeleteLogs;
-using Fintrack.App.Functions.Admin.Models;
-using Fintrack.App.Functions.Admin.Queries.GetLogs;
-using MediatR;
+using Fintrack.App.Features.Admin;
+using Fintrack.App.Features.Admin.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.Admin;
 
-[Route("api/admin/[controller]")]
-public class LogsController : BaseController
+public class LogsController(IAdminService adminService) : AdminBaseController
 {
-    private readonly IMediator _mediator;
-
-    public LogsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
-    public async Task<IEnumerable<LogModel>> GetLogs()
+    public async Task<IEnumerable<LogModel>> GetLogs(int limit = AdminService.DefaultLogsLimit,
+        CancellationToken cancellationToken = default)
     {
-        return await _mediator.Send(new GetLogsQuery { UserId = UserId });
+        return await adminService.GetLogsAsync(UserId, limit, cancellationToken);
     }
 
     [HttpDelete]
-    public async Task DeleteLogs()
+    public async Task DeleteLogs(CancellationToken cancellationToken)
     {
-        await _mediator.Send(new DeleteLogsCommand { UserId = UserId });
+        await adminService.DeleteLogsAsync(UserId, cancellationToken);
     }
 }

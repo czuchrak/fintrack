@@ -1,17 +1,17 @@
 export const firebaseConfig = {
-  apiKey: process.env.REACT_APP_APIKEY,
-  authDomain: process.env.REACT_APP_AUTHDOMAIN,
-  projectId: process.env.REACT_APP_PROJECTID,
-  storageBucket: process.env.REACT_APP_STORAGEBUCKET,
-  messagingSenderId: process.env.REACT_APP_MESSAGINGSENDERID,
-  appId: process.env.REACT_APP_APPID,
-  measurementId: process.env.REACT_APP_MEASUREMENTID,
+  apiKey: import.meta.env.VITE_APIKEY,
+  authDomain: import.meta.env.VITE_AUTHDOMAIN,
+  projectId: import.meta.env.VITE_PROJECTID,
+  storageBucket: import.meta.env.VITE_STORAGEBUCKET,
+  messagingSenderId: import.meta.env.VITE_MESSAGINGSENDERID,
+  appId: import.meta.env.VITE_APPID,
+  measurementId: import.meta.env.VITE_MEASUREMENTID,
 };
 
 export const appConfig = {
-  demo: process.env.REACT_APP_DEMO === "true",
-  testApp: process.env.REACT_APP_TEST === "true",
-  captchaKey: process.env.REACT_APP_CAPTCHAKEY,
-  prodMode: process.env.REACT_APP_PROD_MODE === "true",
-  appVersion: process.env.REACT_APP_VERSION,
+  demo: import.meta.env.VITE_DEMO === "true",
+  testApp: import.meta.env.VITE_TEST === "true",
+  captchaKey: import.meta.env.VITE_CAPTCHAKEY,
+  prodMode: import.meta.env.VITE_PROD_MODE === "true",
+  appVersion: import.meta.env.VITE_VERSION,
 };

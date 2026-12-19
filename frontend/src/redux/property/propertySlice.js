@@ -30,25 +30,26 @@ export const propertySlice = createSlice({
       state.dataFetched[action.payload] = false;
     },
   },
-  extraReducers: {
-    [fetchData.pending]: (state) => {
-      state.error = null;
-      state.isLoading = true;
-    },
-    [fetchData.fulfilled]: (state, action) => {
-      let id = action.meta.arg.id;
-      state.properties[id] = action.payload;
-      state.dataFetched[id] = true;
-      state.error = null;
-      state.isLoading = false;
-    },
-    [fetchData.rejected]: (state, action) => {
-      let id = action.meta.arg.id;
-      state.properties[id] = undefined;
-      state.dataFetched[id] = false;
-      state.error = action.error.message;
-      state.isLoading = false;
-    },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchData.pending, (state) => {
+        state.error = null;
+        state.isLoading = true;
+      })
+      .addCase(fetchData.fulfilled, (state, action) => {
+        let id = action.meta.arg.id;
+        state.properties[id] = action.payload;
+        state.dataFetched[id] = true;
+        state.error = null;
+        state.isLoading = false;
+      })
+      .addCase(fetchData.rejected, (state, action) => {
+        let id = action.meta.arg.id;
+        state.properties[id] = undefined;
+        state.dataFetched[id] = false;
+        state.error = action.error.message;
+        state.isLoading = false;
+      });
   },
 });
 

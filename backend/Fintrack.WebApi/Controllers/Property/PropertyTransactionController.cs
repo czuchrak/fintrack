@@ -1,43 +1,29 @@
-﻿using System;
+using System;
+using System.Threading;
 using System.Threading.Tasks;
-using Fintrack.App.Functions.Property.Commands.AddPropertyTransaction;
-using Fintrack.App.Functions.Property.Commands.RemovePropertyTransaction;
-using Fintrack.App.Functions.Property.Commands.UpdatePropertyTransaction;
-using Fintrack.App.Functions.Property.Models;
-using MediatR;
+using Fintrack.App.Features.Property;
+using Fintrack.App.Features.Property.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fintrack.Controllers.Property;
 
-public class PropertyTransactionController : BaseController
+public class PropertyTransactionController(IPropertyService propertyService) : VerifiedUserController
 {
-    private readonly IMediator _mediator;
-
-    public PropertyTransactionController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpPost]
-    public async Task Post(PropertyTransactionModel model)
+    public async Task Post(PropertyTransactionModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new AddPropertyTransactionCommand { Model = model, UserId = UserId });
+        await propertyService.AddTransactionAsync(UserId, model, cancellationToken);
     }
 
     [HttpPut]
-    public async Task Put(PropertyTransactionModel model)
+    public async Task Put(PropertyTransactionModel model, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new UpdatePropertyTransactionCommand { Model = model, UserId = UserId });
+        await propertyService.UpdateTransactionAsync(UserId, model, cancellationToken);
     }
 
     [HttpDelete]
-    public async Task Delete(Guid propertyId, Guid transactionId)
+    public async Task Delete(Guid propertyId, Guid transactionId, CancellationToken cancellationToken)
     {
-        await _mediator.Send(new RemovePropertyTransactionCommand
-        {
-            PropertyId = propertyId,
-            TransactionId = transactionId,
-            UserId = UserId
-        });
+        await propertyService.RemoveTransactionAsync(UserId, propertyId, transactionId, cancellationToken);
     }
 }
