@@ -61,7 +61,7 @@ jobs:
           install: false
           browser: chrome
           start: npm run e2e:emulator, npm run e2e:api -- --no-build, npm run e2e:web
-          wait-on: 'http://127.0.0.1:9099, tcp:localhost:5080, http://localhost:3100'
+          wait-on: 'http://127.0.0.1:9099, http://localhost:5080/health, http://localhost:3100'
           wait-on-timeout: 300
       - name: Upload screenshots
         if: failure()

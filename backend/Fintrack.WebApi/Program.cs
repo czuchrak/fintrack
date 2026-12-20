@@ -31,6 +31,7 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Database")));
 
 builder.Services.AddControllers();
+builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<INbpHttpClient, NbpHttpClient>();
 builder.Services.AddSpaStaticFiles(configuration => { configuration.RootPath = "ClientApp"; });
 builder.Services.AddSwaggerGen(config => config.CustomSchemaIds(x => x.FullName));
@@ -91,7 +92,11 @@ app.UseRateLimiter();
 
 // Endpoints must run before the terminal UseSpa middleware, so they cannot use top-level route registration.
 #pragma warning disable ASP0014
-app.UseEndpoints(endpoints => { endpoints.MapControllers(); });
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllers();
+    endpoints.MapHealthChecks("/health");
+});
 #pragma warning restore ASP0014
 
 app.UseSpa(spa =>
