@@ -56,7 +56,7 @@ function Property({ property, currency }: { property: PropertyDetails; currency:
         }
         title={property.name}
         actions={
-          <Button variant="primary" onClick={() => open()}>
+          <Button variant="primary" onClick={() => open()} data-cy="addTransaction">
             <Plus />
             {t("transactions.add")}
           </Button>
@@ -67,7 +67,7 @@ function Property({ property, currency }: { property: PropertyDetails; currency:
           icon={ShoppingCart}
           title={t("transactions.empty.title")}
           actions={
-            <Button variant="primary" onClick={() => open()}>
+            <Button variant="primary" onClick={() => open()} data-cy="addTransaction">
               <Plus />
               {t("transactions.empty.action")}
             </Button>
@@ -263,6 +263,7 @@ function TransactionsList({ stats, currency, onEdit }: { stats: PropertyStats; c
                     <button
                       key={x.id}
                       type="button"
+                      data-cy="transactionRow"
                       onClick={() => onEdit(x)}
                       className="grid w-full grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-1.5 py-2 text-left transition hover:bg-panel-2"
                     >

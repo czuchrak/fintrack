@@ -1,0 +1,8 @@
+## Net Worth
+Date,Imported cash (PLN|asset),Imported loan (USD|liability|car)
+2024-01-31,1000,200
+2024-02-29,1100,150
+
+## Properties
+Property Name,Category Type,Value,Date,Description
+Imported flat,rent,-500,2024-01-10 00:00:00,January

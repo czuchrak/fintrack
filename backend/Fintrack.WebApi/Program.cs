@@ -38,14 +38,22 @@ builder.Services.AddSwaggerGen(config => config.CustomSchemaIds(x => x.FullName)
 builder.Services.AddAppServices();
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 
-builder.Services.AddFintrackAuthentication(builder.Configuration);
+builder.Services.AddFintrackAuthentication(builder.Configuration, builder.Environment);
 builder.Services.AddFintrackRateLimiting(builder.Configuration);
 builder.Services.AddSecurityHeaders(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddQuartzJobs(builder.Configuration);
+if (builder.Environment.IsE2E()) builder.Services.AddE2EServices();
 
 var app = builder.Build();
+
+if (app.Environment.IsE2E())
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<DatabaseContext>()
+        .CreateE2EDatabase(builder.Configuration["E2E:AdminId"]);
+}
 
 if (app.Environment.IsDevelopment())
 {

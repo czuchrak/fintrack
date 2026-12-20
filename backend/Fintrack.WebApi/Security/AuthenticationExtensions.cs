@@ -1,10 +1,15 @@
+using System;
 using System.Threading.Tasks;
 using Fintrack.App.Features.Admin;
+using Fintrack.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Fintrack.Security;
@@ -12,14 +17,24 @@ namespace Fintrack.Security;
 public class AuthSettings
 {
     public bool RequireVerifiedEmail { get; set; } = true;
+
+    /// <summary>
+    /// Accepts the unsigned ID tokens issued by the Firebase Auth emulator. Only allowed in the E2E environment.
+    /// </summary>
+    public bool AcceptEmulatorTokens { get; set; }
 }
 
 public static class AuthenticationExtensions
 {
     public static IServiceCollection AddFintrackAuthentication(this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration, IHostEnvironment environment)
     {
         services.Configure<AuthSettings>(configuration.GetSection("Auth"));
+
+        var acceptEmulatorTokens = configuration.GetValue<bool>("Auth:AcceptEmulatorTokens");
+        if (acceptEmulatorTokens && !environment.IsE2E())
+            throw new InvalidOperationException(
+                $"Auth:AcceptEmulatorTokens can only be enabled in the {E2EExtensions.EnvironmentName} environment.");
 
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -39,6 +54,15 @@ public static class AuthenticationExtensions
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true
                 };
+
+                if (!acceptEmulatorTokens) return;
+
+                // Emulator tokens are unsigned (alg "none"); issuer, audience and lifetime are still validated.
+                options.Authority = null;
+                options.Configuration = new OpenIdConnectConfiguration();
+                options.TokenValidationParameters.ValidateIssuerSigningKey = false;
+                options.TokenValidationParameters.RequireSignedTokens = false;
+                options.TokenValidationParameters.SignatureValidator = (token, _) => new JsonWebToken(token);
             });
 
         services.AddScoped<IAuthorizationHandler, VerifiedEmailRequirementHandler>();

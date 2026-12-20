@@ -29,6 +29,7 @@ export function Sheet({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[6px] animate-fade" />
         <Dialog.Content
+          data-cy="sheet"
           className={cn(
             "fixed z-50 flex flex-col border-border-strong bg-panel-solid shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.5)] outline-none",
             "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[22px] border-t animate-[sheet-up_0.35s_var(--ease-out-soft)]",
@@ -79,6 +80,7 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[6px] animate-fade" />
         <Dialog.Content
+          data-cy="modal"
           className={cn(
             "fixed top-1/2 left-1/2 z-50 w-[min(440px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[20px] border border-border-strong bg-panel-solid p-6 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.5)] outline-none animate-[pop_0.2s_var(--ease-out-soft)]",
             className,

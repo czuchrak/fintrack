@@ -45,7 +45,7 @@ export default function GoalsPage() {
         title={t("goals.title")}
         actions={
           canAdd && goals.length > 0 && (
-            <Button variant="primary" onClick={() => open()}>
+            <Button variant="primary" onClick={() => open()} data-cy="addGoal">
               <Plus />
               {t("goals.add")}
             </Button>
@@ -69,7 +69,7 @@ export default function GoalsPage() {
           icon={Target}
           title={t("goals.empty.title")}
           actions={
-            <Button variant="primary" onClick={() => open()}>
+            <Button variant="primary" onClick={() => open()} data-cy="addGoal">
               <Plus />
               {t("goals.empty.action")}
             </Button>
@@ -80,7 +80,7 @@ export default function GoalsPage() {
       ) : (
         <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {goals.map(({ goal, info }, i) => (
-            <Card key={goal.id} index={i}>
+            <Card key={goal.id} index={i} data-cy="goalCard">
               <GoalCard
                 goal={goal}
                 info={info}
@@ -89,12 +89,13 @@ export default function GoalsPage() {
                 onClick={() => open(goal)}
                 actions={
                   <RowMenu>
-                    <MenuItem onSelect={() => open(goal)}>
+                    <MenuItem onSelect={() => open(goal)} data-cy="edit">
                       <Pencil />
                       {t("common.edit")}
                     </MenuItem>
                     <MenuItem
                       danger
+                      data-cy="delete"
                       onSelect={async () => {
                         if (await confirm({ title: t("goals.deleteTitle", { name: goal.name }) })) remove.mutate(goal.id);
                       }}

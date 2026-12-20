@@ -16,7 +16,13 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "lint:fix": "eslint --fix src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e:emulator": "firebase emulators:start --only auth --project demo-fintrack",
+    "e2e:api": "dotnet run --project ../backend/Fintrack.WebApi --launch-profile E2E",
+    "e2e:web": "vite --mode e2e --port 3100",
+    "cy:open": "cypress open --e2e",
+    "cy:run": "cypress run --e2e",
+    "typecheck:e2e": "tsc -p cypress"
   },
   "browserslist": {
     "production": [
@@ -66,6 +72,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase-tools": "16.0.1",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",

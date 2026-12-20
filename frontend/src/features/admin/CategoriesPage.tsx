@@ -26,7 +26,7 @@ export default function CategoriesPage() {
       <AdminPageHeader
         title={t("admin.categories.title")}
         actions={
-          <Button variant="primary" onClick={() => open()}>
+          <Button variant="primary" onClick={() => open()} data-cy="add">
             <Plus />
             {t("common.add")}
           </Button>
@@ -65,7 +65,7 @@ export default function CategoriesPage() {
               key: "edit",
               header: "",
               cell: (r) => (
-                <Button size="iconSm" variant="ghost" onClick={() => open(r)} aria-label={t("common.edit")}>
+                <Button size="iconSm" variant="ghost" onClick={() => open(r)} aria-label={t("common.edit")} data-cy="edit">
                   <Pencil />
                 </Button>
               ),
@@ -104,7 +104,7 @@ function CategorySheet({ open, onOpenChange, item }: { open: boolean; onOpenChan
           <Button className="flex-1" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending}>
+          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending} data-cy="save">
             {t("common.save")}
           </Button>
         </div>

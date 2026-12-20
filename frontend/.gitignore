@@ -20,3 +20,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 /ClientApp
+
+# cypress / firebase emulator
+/cypress/downloads
+/cypress/screenshots
+/cypress/videos
+firebase-debug.log
+ui-debug.log

@@ -38,7 +38,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         </Dialog.Description>
         <div className="mt-6 flex justify-end gap-2">
           <Button onClick={() => close(false)}>{t("common.cancel")}</Button>
-          <Button variant={options?.danger === false ? "primary" : "dangerSolid"} onClick={() => close(true)} autoFocus>
+          <Button variant={options?.danger === false ? "primary" : "dangerSolid"} onClick={() => close(true)} autoFocus data-cy="confirmAction">
             {options?.confirmLabel ?? t("common.delete")}
           </Button>
         </div>

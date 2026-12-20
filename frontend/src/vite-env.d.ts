@@ -14,6 +14,7 @@ interface ImportMetaEnv {
   readonly VITE_APPID?: string;
   readonly VITE_MEASUREMENTID?: string;
   readonly VITE_VERSION?: string;
+  readonly VITE_AUTH_EMULATOR_URL?: string;
 }
 
 interface ImportMeta {

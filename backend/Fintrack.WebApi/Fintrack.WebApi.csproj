@@ -34,6 +34,9 @@
         <Content Update="appsettings.Test.json">
             <DependentUpon>appsettings.json</DependentUpon>
         </Content>
+        <Content Update="appsettings.E2E.json">
+            <DependentUpon>appsettings.json</DependentUpon>
+        </Content>
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Fintrack.App\Fintrack.App.csproj"/>
@@ -65,12 +68,14 @@
             <ItemGroup>
                 <Content Remove="appsettings.Development.json"/>
                 <Content Remove="appsettings.Production.json"/>
+                <Content Remove="appsettings.E2E.json"/>
             </ItemGroup>
         </When>
         <When Condition=" '$(EnvironmentName)'=='Production' ">
             <ItemGroup>
                 <Content Remove="appsettings.Development.json"/>
                 <Content Remove="appsettings.Test.json"/>
+                <Content Remove="appsettings.E2E.json"/>
             </ItemGroup>
         </When>
     </Choose>
