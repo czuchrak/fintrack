@@ -49,6 +49,11 @@ if (builder.Environment.IsE2E()) builder.Services.AddE2EServices();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    await scope.ServiceProvider.GetRequiredService<DatabaseContext>().Database.MigrateAsync();
+}
+
 if (app.Environment.IsE2E())
 {
     using var scope = app.Services.CreateScope();

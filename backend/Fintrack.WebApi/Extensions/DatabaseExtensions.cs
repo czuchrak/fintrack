@@ -10,8 +10,6 @@ public static class DatabaseExtensions
 {
     public static async Task CreateDevelopmentDatabase(this DatabaseContext context, string adminId = "12345")
     {
-        await context.Database.MigrateAsync();
-
         if (!await context.Settings.AnyAsync())
             context.Settings.Add(new Setting { Name = "AdminId", Value = adminId });
 
