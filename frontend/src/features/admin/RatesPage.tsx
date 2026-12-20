@@ -19,7 +19,7 @@ export default function RatesPage() {
       <AdminPageHeader
         title={t("admin.rates.title")}
         actions={
-          <Button variant="primary" onClick={() => fill.mutate(undefined)} loading={fill.isPending}>
+          <Button variant="primary" onClick={() => fill.mutate(undefined)} loading={fill.isPending} data-cy="refreshRates">
             <RefreshCw />
             {t("admin.rates.refresh")}
           </Button>

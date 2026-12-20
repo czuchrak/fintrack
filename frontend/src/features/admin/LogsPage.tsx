@@ -22,7 +22,7 @@ export default function LogsPage() {
       <AdminPageHeader
         title={t("admin.logs.title")}
         actions={
-          <Button variant="danger" loading={clear.isPending} disabled={!data?.length} onClick={async () => (await confirm({ title: t("admin.logs.clearTitle") })) && clear.mutate(undefined)}>
+          <Button variant="danger" data-cy="clearLogs" loading={clear.isPending} disabled={!data?.length} onClick={async () => (await confirm({ title: t("admin.logs.clearTitle") })) && clear.mutate(undefined)}>
             <Trash2 />
             {t("admin.logs.clear")}
           </Button>

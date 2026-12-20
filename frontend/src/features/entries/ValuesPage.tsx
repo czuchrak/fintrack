@@ -54,7 +54,7 @@ export default function ValuesPage() {
             </Button>
           )}
           {model.parts.length > 0 && (
-            <Button variant="primary" onClick={() => openEntry()}>
+            <Button variant="primary" onClick={() => openEntry()} data-cy="newEntry">
               <Plus />
               {t("values.newEntry")}
             </Button>
@@ -90,7 +90,7 @@ export default function ValuesPage() {
           icon={CalendarPlus}
           title={t("values.empty.title")}
           actions={
-            <Button variant="primary" onClick={() => openEntry()}>
+            <Button variant="primary" onClick={() => openEntry()} data-cy="newEntry">
               {t("dashboard.emptyEntries.action")}
             </Button>
           }
@@ -153,6 +153,7 @@ export default function ValuesPage() {
                 return (
                   <tr
                     key={e.id}
+                    data-cy="entryRow"
                     className="group cursor-pointer"
                     onClick={() => openEntry(e.ym)}
                     tabIndex={0}
@@ -189,12 +190,13 @@ export default function ValuesPage() {
                     <td className={cn(bodyCell, "text-right")}>{prev ? <Delta value={e.net - prev.net} currency={currency} /> : <span className="text-faint">—</span>}</td>
                     <td className={cn(bodyCell, "px-2")}>
                       <RowMenu>
-                        <MenuItem onSelect={() => openEntry(e.ym)}>
+                        <MenuItem onSelect={() => openEntry(e.ym)} data-cy="edit">
                           <Pencil />
                           {t("common.edit")}
                         </MenuItem>
                         <MenuItem
                           danger
+                          data-cy="delete"
                           onSelect={async () => {
                             if (await confirm({ title: t("values.deleteTitle", { month: ymLong(e.ym) }) })) remove.mutate(e.id);
                           }}

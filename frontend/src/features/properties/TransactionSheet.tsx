@@ -89,6 +89,7 @@ export function TransactionSheet({
             <Button
               variant="danger"
               size="icon"
+              data-cy="delete"
               aria-label={t("common.delete")}
               loading={remove.isPending}
               onClick={async () => {
@@ -101,7 +102,7 @@ export function TransactionSheet({
           <Button className="flex-1" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending}>
+          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending} data-cy="save">
             {t("common.save")}
           </Button>
         </div>

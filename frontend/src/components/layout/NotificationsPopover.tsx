@@ -46,7 +46,7 @@ export function NotificationsPopover() {
   return (
     <PopoverRoot open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button size="icon" aria-label={t("notifications.title")} className="relative">
+        <Button size="icon" aria-label={t("notifications.title")} className="relative" data-cy="notifications">
           <Bell />
           {unread.length > 0 && (
             <span className="num absolute -top-1 -right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-neg px-1 text-[10.5px] font-bold text-white ring-2 ring-[var(--bg)]">
@@ -59,7 +59,7 @@ export function NotificationsPopover() {
         <div className="flex items-center justify-between px-2 py-1.5">
           <span className="text-[11px] font-semibold tracking-[0.08em] text-faint uppercase">{t("notifications.title")}</span>
           {unread.length > 0 && !env.demo && (
-            <Button size="sm" variant="ghost" onClick={() => markRead.mutate(unread.map((n) => n.id))} loading={markRead.isPending}>
+            <Button size="sm" variant="ghost" onClick={() => markRead.mutate(unread.map((n) => n.id))} loading={markRead.isPending} data-cy="markAllRead">
               <CheckCheck />
               {t("notifications.markAll")}
             </Button>
@@ -75,6 +75,7 @@ export function NotificationsPopover() {
                 <button
                   key={n.id}
                   type="button"
+                  data-cy="notification"
                   onClick={() => onClick(n)}
                   className={cn(
                     "flex w-full gap-3 rounded-xl p-2.5 text-left transition hover:bg-panel-2",

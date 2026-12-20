@@ -176,14 +176,14 @@ function EntryForm({ model, open, editYm, onOpenChange }: { model: NetWorthModel
           </div>
           <div className="flex gap-2.5">
             {editing && (
-              <Button variant="danger" size="icon" onClick={onDelete} loading={remove.isPending} aria-label={t("common.delete")} title={t("common.delete")}>
+              <Button variant="danger" size="icon" onClick={onDelete} loading={remove.isPending} data-cy="delete" aria-label={t("common.delete")} title={t("common.delete")}>
                 <Trash2 />
               </Button>
             )}
             <Button className="flex-1" onClick={() => onOpenChange(false)}>
               {t("common.cancel")}
             </Button>
-            <Button variant="primary" className="flex-[2]" onClick={submit} loading={save.isPending} disabled={submitted && !valid}>
+            <Button variant="primary" className="flex-[2]" onClick={submit} loading={save.isPending} disabled={submitted && !valid} data-cy="save">
               {t("values.saveEntry")}
             </Button>
           </div>

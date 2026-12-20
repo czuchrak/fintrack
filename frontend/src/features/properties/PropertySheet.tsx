@@ -34,7 +34,7 @@ export function PropertySheet({ open, onOpenChange, property }: { open: boolean;
           <Button className="flex-1" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending}>
+          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending} data-cy="save">
             {t("common.save")}
           </Button>
         </div>

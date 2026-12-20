@@ -4,12 +4,10 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Threading.Tasks;
 using Fintrack.App.HttpClients;
 using Fintrack.App.Mails;
 using Fintrack.App.Models;
 using Fintrack.Database;
-using Fintrack.Database.Entities;
 using Fintrack.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
@@ -26,22 +24,23 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
 
-namespace Fintrack.Tests.Api;
+namespace Fintrack.IntegrationTests.Infrastructure;
 
-public sealed class ApiFactory : WebApplicationFactory<Program>
+/// <summary>Hosts the real API against a Testcontainers SQL Server database; external services are mocked.</summary>
+public sealed class ApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
-    public const string AdminId = "admin-user";
-    public const string UserId = "regular-user";
-    public const string OtherUserId = "other-user";
-    private const string ProjectId = "test-project";
-    private const string Issuer = "https://securetoken.google.com/" + ProjectId;
+    public const string ProjectId = "test-project";
+    public const string Issuer = "https://securetoken.google.com/" + ProjectId;
 
     private static readonly SymmetricSecurityKey SigningKey =
         new(Encoding.UTF8.GetBytes("integration-tests-signing-key-that-is-long-enough-for-hmac"));
 
-    private readonly string _databaseName = Guid.NewGuid().ToString();
+    public string Environment { get; set; } = "IntegrationTest";
 
-    public Mock<INbpHttpClient> NbpHttpClient { get; } = new();
+    /// <summary>Keeps the real JWT bearer configuration instead of trusting the test signing key.</summary>
+    public bool UseRealJwtConfiguration { get; set; }
+
+    public Mock<INbpHttpClient> NbpHttpClient { get; } = CreateNbpMock();
     public Mock<IMailSender> MailSender { get; } = new();
     public Mock<IAppCheckTokenValidator> AppCheckValidator { get; } = new();
 
@@ -52,16 +51,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         ["AppCheck:Enabled"] = "false"
     };
 
-    public ApiFactory()
+    private static Mock<INbpHttpClient> CreateNbpMock()
     {
-        NbpHttpClient
-            .Setup(x => x.GetRates(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+        var mock = new Mock<INbpHttpClient>();
+        mock.Setup(x => x.GetRates(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
             .ReturnsAsync(new List<RateTable>());
+        return mock;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("IntegrationTest");
+        builder.UseEnvironment(Environment);
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(Settings));
 
@@ -69,7 +69,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<DbContextOptions<DatabaseContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<DatabaseContext>>();
-            services.AddDbContext<DatabaseContext>(options => options.UseInMemoryDatabase(_databaseName));
+            services.AddDbContext<DatabaseContext>(options => options.UseSqlServer(connectionString));
 
             foreach (var descriptor in services.Where(IsQuartzHostedService).ToList())
                 services.Remove(descriptor);
@@ -80,6 +80,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(MailSender.Object);
             services.RemoveAll<IAppCheckTokenValidator>();
             services.AddSingleton(AppCheckValidator.Object);
+
+            if (UseRealJwtConfiguration) return;
 
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
@@ -102,30 +104,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                (descriptor.ImplementationFactory?.Method.DeclaringType?.FullName?.StartsWith("Quartz") ?? false);
     }
 
-    public async Task SeedAsync(Action<DatabaseContext>? seed = null)
-    {
-        using var scope = Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
-
-        context.Settings.Add(new Setting { Name = "AdminId", Value = AdminId });
-        context.Currencies.AddRange(new Currency { Code = "PLN" }, new Currency { Code = "USD" });
-        foreach (var id in new[] { AdminId, UserId, OtherUserId })
-            context.Users.Add(new User
-            {
-                Id = id, Email = $"{id}@example.com", Currency = "PLN", CreationDate = DateTime.Now,
-                LastActivity = DateTime.Now
-            });
-        context.ExchangeRates.Add(new ExchangeRate { Currency = "USD", Date = new DateTime(2022, 1, 1), Rate = 4 });
-
-        seed?.Invoke(context);
-        await context.SaveChangesAsync();
-    }
-
     public HttpClient CreateClientFor(string userId, bool emailVerified = true)
     {
-        var client = CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", CreateToken(userId, emailVerified));
+        return CreateClientWithToken(CreateToken(userId, emailVerified));
+    }
+
+    public HttpClient CreateClientWithToken(string token)
+    {
+        var client = CreateAnonymousClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return client;
     }
 
@@ -134,24 +121,45 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         return CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
     }
 
-    private static string CreateToken(string userId, bool emailVerified)
+    public static string CreateToken(string userId, bool emailVerified = true, string audience = ProjectId,
+        DateTime? expires = null)
+    {
+        var expiresAt = expires ?? DateTime.UtcNow.AddMinutes(10);
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = Issuer,
+            Audience = audience,
+            IssuedAt = expiresAt.AddMinutes(-20),
+            NotBefore = expiresAt.AddMinutes(-20),
+            Expires = expiresAt,
+            Claims = Claims(userId, emailVerified),
+            SigningCredentials = new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256)
+        });
+    }
+
+    /// <summary>Builds an unsigned token shaped like the ones issued by the Firebase Auth emulator.</summary>
+    public static string CreateEmulatorToken(string userId, bool emailVerified = true)
     {
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = Issuer,
             Audience = ProjectId,
             Expires = DateTime.UtcNow.AddMinutes(10),
-            Claims = new Dictionary<string, object>
-            {
-                ["user_id"] = userId,
-                ["email"] = $"{userId}@example.com",
-                ["email_verified"] = emailVerified
-            },
-            SigningCredentials = new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256)
+            Claims = Claims(userId, emailVerified)
         });
     }
 
-    public T WithScope<T>(Func<DatabaseContext, T> action)
+    private static Dictionary<string, object> Claims(string userId, bool emailVerified)
+    {
+        return new Dictionary<string, object>
+        {
+            ["user_id"] = userId,
+            ["email"] = $"{userId}@example.com",
+            ["email_verified"] = emailVerified
+        };
+    }
+
+    public T WithContext<T>(Func<DatabaseContext, T> action)
     {
         using var scope = Services.CreateScope();
         return action(scope.ServiceProvider.GetRequiredService<DatabaseContext>());

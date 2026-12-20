@@ -8,12 +8,12 @@ namespace Fintrack.Extensions;
 
 public static class DatabaseExtensions
 {
-    public static async Task CreateDevelopmentDatabase(this DatabaseContext context)
+    public static async Task CreateDevelopmentDatabase(this DatabaseContext context, string adminId = "12345")
     {
         await context.Database.MigrateAsync();
 
         if (!await context.Settings.AnyAsync())
-            context.Settings.Add(new Setting { Name = "AdminId", Value = "12345" });
+            context.Settings.Add(new Setting { Name = "AdminId", Value = adminId });
 
         if (!await context.Currencies.AnyAsync())
             context.Currencies.AddRange(

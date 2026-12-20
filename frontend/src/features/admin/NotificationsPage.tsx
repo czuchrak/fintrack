@@ -51,7 +51,7 @@ export default function NotificationsPage() {
       <AdminPageHeader
         title={t("admin.notifications.title")}
         actions={
-          <Button variant="primary" onClick={() => open()}>
+          <Button variant="primary" onClick={() => open()} data-cy="add">
             <Plus />
             {t("common.add")}
           </Button>
@@ -79,15 +79,15 @@ export default function NotificationsPage() {
               header: "",
               cell: (r) => (
                 <RowMenu>
-                  <MenuItem onSelect={() => open(r)}>
+                  <MenuItem onSelect={() => open(r)} data-cy="edit">
                     <Pencil />
                     {t("common.edit")}
                   </MenuItem>
-                  <MenuItem onSelect={() => duplicate.mutate(r.id)}>
+                  <MenuItem onSelect={() => duplicate.mutate(r.id)} data-cy="duplicate">
                     <Copy />
                     {t("common.duplicate")}
                   </MenuItem>
-                  <MenuItem danger onSelect={async () => (await confirm({ title: t("admin.notifications.deleteTitle") })) && remove.mutate(r.id)}>
+                  <MenuItem danger data-cy="delete" onSelect={async () => (await confirm({ title: t("admin.notifications.deleteTitle") })) && remove.mutate(r.id)}>
                     <Trash2 />
                     {t("common.delete")}
                   </MenuItem>
@@ -145,7 +145,7 @@ function NotificationSheet({ open, onOpenChange, item }: { open: boolean; onOpen
           <Button className="flex-1" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending}>
+          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending} data-cy="save">
             {t("common.save")}
           </Button>
         </div>
@@ -153,7 +153,7 @@ function NotificationSheet({ open, onOpenChange, item }: { open: boolean; onOpen
     >
       <form onSubmit={onSubmit}>
         <Field label={t("admin.notifications.type")}>
-          <Select {...form.register("type")}>
+          <Select {...form.register("type")} data-cy="notificationType">
             {TYPES.map((type) => (
               <option key={type} value={type}>
                 {t(`notifications.types.${type}`)}
@@ -165,7 +165,7 @@ function NotificationSheet({ open, onOpenChange, item }: { open: boolean; onOpen
           <Input id="n-message" maxLength={200} {...form.register("message")} invalid={!!errors.message} />
         </Field>
         <Field label="Url">
-          <Select {...form.register("url")}>
+          <Select {...form.register("url")} data-cy="notificationUrl">
             {URLS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}

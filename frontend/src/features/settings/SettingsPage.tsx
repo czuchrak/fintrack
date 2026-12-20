@@ -213,7 +213,7 @@ function ChangePassword() {
               {t("settings.passwordChanged")}
             </span>
           )}
-          <Button type="submit" variant="primary" loading={form.formState.isSubmitting}>
+          <Button type="submit" variant="primary" loading={form.formState.isSubmitting} data-cy="changePassword">
             {t("common.save")}
           </Button>
         </div>
@@ -249,6 +249,7 @@ function DataTransfer() {
       <CardHeader icon={Database} title={t("settings.dataTitle")} subtitle={t("settings.dataSub")} />
       <div className="flex flex-wrap gap-2.5">
         <Button
+          data-cy="export"
           loading={exporting}
           onClick={async () => {
             setExporting(true);
@@ -259,11 +260,11 @@ function DataTransfer() {
           <Download />
           {t("settings.exportAction")}
         </Button>
-        <Button onClick={() => fileRef.current?.click()} loading={importMutation.isPending}>
+        <Button onClick={() => fileRef.current?.click()} loading={importMutation.isPending} data-cy="import">
           <Upload />
           {t("settings.importAction")}
         </Button>
-        <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={onFile} />
+        <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={onFile} data-cy="importFile" />
       </div>
       <p className="mt-3 text-[12.5px] leading-snug text-muted">
         <b className="text-warn">{t("settings.importWarning")}</b>{" "}
@@ -292,7 +293,7 @@ function DataTransfer() {
               </dl>
             )}
             <div className="mt-5 flex justify-end">
-              <Button variant="primary" onClick={() => setResult(null)}>
+              <Button variant="primary" onClick={() => setResult(null)} data-cy="importDone">
                 {t("common.ok")}
               </Button>
             </div>
@@ -334,8 +335,8 @@ function DeleteAccount() {
           </Field>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Checkbox label={t("settings.deleteConfirm")} {...form.register("checked")} />
-          <Button type="submit" variant="dangerSolid" disabled={!checked} loading={form.formState.isSubmitting}>
+          <Checkbox label={t("settings.deleteConfirm")} {...form.register("checked")} data-cy="deleteConfirm" />
+          <Button type="submit" variant="dangerSolid" disabled={!checked} loading={form.formState.isSubmitting} data-cy="deleteAccount">
             {t("settings.deleteAction")}
           </Button>
         </div>

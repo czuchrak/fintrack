@@ -40,7 +40,7 @@ export default function PartsPage() {
         title={t("parts.title")}
         actions={
           model.parts.length > 0 && (
-            <Button variant="primary" onClick={() => openSheet("asset")}>
+            <Button variant="primary" onClick={() => openSheet("asset")} data-cy="addPart">
               <Plus />
               {t("parts.add")}
             </Button>
@@ -53,11 +53,11 @@ export default function PartsPage() {
           title={t("parts.empty.title")}
           actions={
             <>
-              <Button variant="primary" onClick={() => openSheet("asset")}>
+              <Button variant="primary" onClick={() => openSheet("asset")} data-cy="addAsset">
                 <Plus />
                 {t("parts.addAsset")}
               </Button>
-              <Button onClick={() => openSheet("liability")}>
+              <Button onClick={() => openSheet("liability")} data-cy="addLiability">
                 <Plus />
                 {t("parts.addLiability")}
               </Button>
@@ -149,6 +149,7 @@ function PartRow({ part, model, total, onEdit }: { part: NetWorthPart; model: Ne
   return (
     <div
       ref={setNodeRef}
+      data-cy="partRow"
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
         "surface-2 grid cursor-pointer grid-cols-[20px_36px_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-[14px] p-3 transition-shadow sm:grid-cols-[20px_36px_minmax(0,1fr)_auto_110px_auto]",
@@ -188,12 +189,13 @@ function PartRow({ part, model, total, onEdit }: { part: NetWorthPart; model: Ne
         <MiniSpark values={model.entries.slice(-12).map((e) => e.pv[part.id]?.base ?? 0)} color={color} width={110} />
       </div>
       <RowMenu>
-        <MenuItem onSelect={onEdit}>
+        <MenuItem onSelect={onEdit} data-cy="edit">
           <Pencil />
           {t("common.edit")}
         </MenuItem>
         <MenuItem
           danger
+          data-cy="delete"
           onSelect={async () => {
             if (await confirm({ title: t("parts.deleteTitle", { name: part.name }), description: t("parts.deleteText") })) remove.mutate(part.id);
           }}

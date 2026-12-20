@@ -46,7 +46,7 @@ export default function PropertiesPage() {
         title={t("properties.title")}
         actions={
           sorted.length > 0 && (
-            <Button variant="primary" onClick={() => open()}>
+            <Button variant="primary" onClick={() => open()} data-cy="addProperty">
               <Plus />
               {t("properties.add")}
             </Button>
@@ -58,7 +58,7 @@ export default function PropertiesPage() {
           icon={House}
           title={t("properties.empty.title")}
           actions={
-            <Button variant="primary" onClick={() => open()}>
+            <Button variant="primary" onClick={() => open()} data-cy="addProperty">
               <Plus />
               {t("properties.empty.action")}
             </Button>
@@ -76,6 +76,7 @@ export default function PropertiesPage() {
               <Card
                 key={p.id}
                 index={i}
+                data-cy="propertyCard"
                 className={cn("cursor-pointer transition hover:-translate-y-0.5 hover:border-border-strong", !p.isActive && "opacity-70")}
                 onClick={() => navigate(`/property/${p.id}`)}
                 role="link"
@@ -97,12 +98,13 @@ export default function PropertiesPage() {
                       {p.isActive ? t("properties.statusActive") : t("properties.statusInactive")}
                     </span>
                     <RowMenu>
-                      <MenuItem onSelect={() => open(p)}>
+                      <MenuItem onSelect={() => open(p)} data-cy="edit">
                         <Pencil />
                         {t("common.edit")}
                       </MenuItem>
                       <MenuItem
                         danger
+                        data-cy="delete"
                         onSelect={async () => {
                           if (await confirm({ title: t("properties.deleteTitle", { name: p.name }), description: t("properties.deleteText") })) remove.mutate(p.id);
                         }}

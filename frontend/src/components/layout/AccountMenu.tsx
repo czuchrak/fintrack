@@ -26,7 +26,7 @@ export function AccountMenu() {
         <MenuLabel>{env.demo ? "demo@fintrack.app" : email}</MenuLabel>
         <MenuSeparator />
         {profile?.isAdmin && !env.demo && (
-          <MenuItem onSelect={() => navigate("/admin")}>
+          <MenuItem onSelect={() => navigate("/admin")} data-cy="adminLink">
             <ShieldUser />
             {t("nav.admin")}
           </MenuItem>
@@ -54,6 +54,7 @@ export function AccountMenu() {
         ) : (
           <MenuItem
             danger
+            data-cy="logout"
             onSelect={async () => {
               await logout();
               navigate("/login");

@@ -190,6 +190,8 @@ function FirebaseAuthProvider({ children }: { children: ReactNode }) {
         try {
           await applyActionCode(auth, code);
           await auth.currentUser?.reload();
+          // The cached ID token still says email_verified=false; the API needs a fresh one.
+          await auth.currentUser?.getIdToken(true);
           setVersion((v) => v + 1);
           return true;
         } catch (e) {

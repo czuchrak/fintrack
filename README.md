@@ -85,6 +85,28 @@ See demo <a href="https://fintrack.app/demo" target="_blank">here</a>.
    https://localhost:5001
    ```
 
+## Tests
+
+**Backend** (`backend/`): `dotnet test` runs the unit tests (`Fintrack.Tests`) and the API integration tests
+(`Fintrack.IntegrationTests`). The integration tests start SQL Server with Testcontainers, so Docker is required.
+To use an already running server instead, set `FINTRACK_TEST_SQLSERVER` to its connection string (each test class
+creates and drops its own database).
+
+**E2E** (`frontend/`, Cypress): runs the app against the API in the `E2E` environment and the Firebase Auth emulator.
+
+```sh
+docker compose up -d                       # SQL Server
+export ConnectionStrings__Database="Data Source=localhost;Initial Catalog=fintrack_e2e;Uid=sa;Password=<password>;TrustServerCertificate=true"
+cd frontend
+npm run e2e:emulator                       # Firebase Auth emulator on :9099
+npm run e2e:api                            # API on http://localhost:5080 (creates and seeds the database)
+npm run e2e:web                            # app on http://localhost:3100
+npm run cy:run                             # or: npm run cy:open
+```
+
+Run each of the long-running commands in its own terminal. The last spec checks that the UI called every API endpoint,
+so it only passes in a full `cy:run`.
+
 ## Contributing
 
 See [contributing.md](https://github.com/czuchrak/fintrack/blob/main/CONTRIBUTING.md) for ways to get started.

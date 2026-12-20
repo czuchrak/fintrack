@@ -64,7 +64,7 @@ export default function ContactPage() {
                   {t("contact.sent")}
                 </span>
               )}
-              <Button type="submit" variant="primary" loading={form.formState.isSubmitting}>
+              <Button type="submit" variant="primary" loading={form.formState.isSubmitting} data-cy="send">
                 <Send />
                 {t("contact.send")}
               </Button>

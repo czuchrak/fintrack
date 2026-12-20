@@ -58,6 +58,7 @@ export default function MailVerificationPage() {
               </Button>
             )}
             <Button
+              data-cy="iVerified"
               loading={checking}
               onClick={async () => {
                 setChecking(true);

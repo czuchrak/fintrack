@@ -73,7 +73,7 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {visible.map((row) => (
-              <tr key={rowKey(row)} className="transition-colors hover:bg-panel-2">
+              <tr key={rowKey(row)} data-cy="tableRow" className="transition-colors hover:bg-panel-2">
                 {columns.map((c) => (
                   <td key={c.key} className={cn("border-b border-border px-4 py-2.5 align-top", c.className)}>
                     {c.cell(row)}

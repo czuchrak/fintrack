@@ -55,7 +55,7 @@ export function PartSheet({ open, onOpenChange, part, defaultType }: { open: boo
           <Button className="flex-1" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending}>
+          <Button variant="primary" className="flex-[2]" onClick={onSubmit} loading={save.isPending} data-cy="save">
             {t("common.save")}
           </Button>
         </div>
@@ -83,7 +83,7 @@ export function PartSheet({ open, onOpenChange, part, defaultType }: { open: boo
           />
         </Field>
         <Field label={t("parts.currency")} hint={part ? t("parts.currencyLocked") : t("parts.currencyHint")}>
-          <Select {...form.register("currency")} disabled={!!part}>
+          <Select {...form.register("currency")} disabled={!!part} data-cy="partCurrency">
             {(profile?.currencies ?? ["PLN"]).map((c) => (
               <option key={c} value={c}>
                 {c}

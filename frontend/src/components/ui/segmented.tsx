@@ -22,7 +22,7 @@ export function Segmented<T extends string | number>({
   return (
     <div className={cn("seg", className)} role="group" aria-label={ariaLabel}>
       {options.map((o) => (
-        <button key={String(o.value)} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+        <button key={String(o.value)} type="button" data-value={String(o.value)} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}

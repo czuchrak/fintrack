@@ -4,6 +4,8 @@ export const env = {
   testApp: import.meta.env.VITE_TEST === "true",
   prodMode: import.meta.env.VITE_PROD_MODE === "true",
   captchaKey: import.meta.env.VITE_CAPTCHAKEY ?? "",
+  /** Firebase Auth emulator URL; set only for the Cypress E2E build. */
+  authEmulatorUrl: import.meta.env.VITE_AUTH_EMULATOR_URL ?? "",
   version: import.meta.env.VITE_VERSION ?? "",
   firebase: {
     apiKey: import.meta.env.VITE_APIKEY,

@@ -24,7 +24,7 @@ jobs:
       - name: Build
         working-directory: ./backend
         run: dotnet build --no-restore
-      - name: Test
+      - name: Test (unit + Testcontainers integration tests)
         working-directory: ./backend
         run: dotnet test --no-build
       - name: Check for vulnerable packages
@@ -49,6 +49,9 @@ jobs:
       - name: Lint
         working-directory: ./frontend
         run: npm run lint
+      - name: Typecheck Cypress tests
+        working-directory: ./frontend
+        run: npm run typecheck:e2e
       - name: Build
         working-directory: ./frontend
         run: npm run build:production
