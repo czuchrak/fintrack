@@ -30,6 +30,15 @@ public class SecurityTests(DatabaseFixture database) : ApiTestBase(database)
     }
 
     [Fact]
+    public async Task HealthCheck_IsAvailableAnonymously()
+    {
+        var response = await Anonymous.GetAsync("health");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync()).Should().Be("Healthy");
+    }
+
+    [Fact]
     public async Task Responses_IncludeSecurityHeaders()
     {
         var response = await User.GetAsync("api/networth");
