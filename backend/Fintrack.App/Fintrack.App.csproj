@@ -12,10 +12,10 @@
 
     <ItemGroup>
         <PackageReference Include="FluentValidation" Version="12.2.0"/>
-        <PackageReference Include="MailKit" Version="5.1.1"/>
-        <PackageReference Include="MimeKit" Version="5.1.1"/>
+        <PackageReference Include="MailKit" Version="5.2.0"/>
+        <PackageReference Include="MimeKit" Version="5.2.0"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
-        <PackageReference Include="Quartz" Version="4.10.0"/>
+        <PackageReference Include="Quartz" Version="4.10.1"/>
     </ItemGroup>
 
 </Project>
