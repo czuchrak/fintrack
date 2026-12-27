@@ -3,6 +3,7 @@
 #### Features
 
 * Completely redesigned app with light and dark theme
+* New logo and favicon
 * New dashboard: KPIs, history, last month changes, allocation, goals, insights, year-over-year comparison and monthly heatmap
 * Values table grouped into assets and liabilities
 * Goals with projections
