@@ -1,3 +1,33 @@
+## v2.0.0 (2026-12-27)
+
+#### Features
+
+* Completely redesigned app with light and dark theme
+* New dashboard: KPIs, history, last month changes, allocation, goals, insights, year-over-year comparison and monthly heatmap
+* Values table grouped into assets and liabilities
+* Goals with projections
+* Property cash flow
+* Account icons, shown in tables, lists and charts
+* English language, saved in user profile
+* Command palette (Cmd+K)
+* Mobile bottom navigation
+
+#### Fixes
+
+* E-mail verification is recognized immediately after clicking the link
+* Database migrations are applied automatically on startup
+
+#### Security
+
+* Verified e-mail required for financial data
+* Stricter ownership checks, rate limiting and security headers
+* Safer CSV import and export
+
+#### Other
+
+* Upgrade to .NET 11 and React 19
+* API integration tests and end-to-end tests
+
 ## v1.10.0 (2025-07-20)
 
 #### Features
