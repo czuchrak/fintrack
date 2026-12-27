@@ -11,8 +11,8 @@ public class SecurityHeadersSettings
 {
     public const string DefaultContentSecurityPolicy =
         "default-src 'self'; " +
-        "script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.googletagmanager.com; " +
-        "connect-src 'self' https://*.googleapis.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com/recaptcha/; " +
+        "script-src 'self' https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; " +
+        "connect-src 'self' https://*.googleapis.com https://www.google.com/recaptcha/; " +
         "frame-src 'self' https://*.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; " +
         "img-src 'self' data: blob: https:; " +
         "style-src 'self' 'unsafe-inline'; " +

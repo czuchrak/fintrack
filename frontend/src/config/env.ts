@@ -14,7 +14,6 @@ export const env = {
     storageBucket: import.meta.env.VITE_STORAGEBUCKET,
     messagingSenderId: import.meta.env.VITE_MESSAGINGSENDERID,
     appId: import.meta.env.VITE_APPID,
-    measurementId: import.meta.env.VITE_MEASUREMENTID,
   },
   githubUrl: "https://github.com/czuchrak/fintrack",
   demoUrl: "https://fintrack.app/demo",
