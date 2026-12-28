@@ -1,3 +1,23 @@
+## v2.1.0 (2026-12-28)
+
+#### Features
+
+* FIRE goals: plan early retirement with Coast, Lean, Barista, Classic and Fat targets, a year-by-year projection and a short guide
+* Goals show the finish date at the current pace, estimated monthly deposits and a pace line on the chart
+* More dashboard insights, the most important first: milestones (including the first million dollars), outdated valuations, changes in goal pace, what drove the change, total debt and growth streaks
+* Demo with up-to-date data
+
+#### Fixes
+
+* Goals whose value passed the target are shown as reached
+* Goal status takes the assumed return into account
+* Forms no longer open the keyboard or zoom the page on phones
+* Public page header fits small screens
+
+#### Security
+
+* Google Analytics removed and privacy policy updated
+
 ## v2.0.0 (2026-12-27)
 
 #### Features

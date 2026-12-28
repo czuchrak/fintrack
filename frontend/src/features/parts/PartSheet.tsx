@@ -63,7 +63,7 @@ export function PartSheet({ open, onOpenChange, part, defaultType }: { open: boo
     >
       <form onSubmit={onSubmit}>
         <Field label={t("parts.name")} htmlFor="part-name" error={form.formState.errors.name?.message}>
-          <Input id="part-name" autoFocus maxLength={40} {...form.register("name")} invalid={!!form.formState.errors.name} placeholder={t("parts.namePlaceholder")} />
+          <Input id="part-name" maxLength={40} {...form.register("name")} invalid={!!form.formState.errors.name} placeholder={t("parts.namePlaceholder")} />
         </Field>
         <Field label={t("parts.type")}>
           <Controller

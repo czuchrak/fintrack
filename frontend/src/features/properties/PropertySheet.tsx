@@ -42,7 +42,7 @@ export function PropertySheet({ open, onOpenChange, property }: { open: boolean;
     >
       <form onSubmit={onSubmit}>
         <Field label={t("properties.name")} htmlFor="property-name" error={form.formState.errors.name?.message}>
-          <Input id="property-name" autoFocus maxLength={40} placeholder={t("properties.namePlaceholder")} {...form.register("name")} invalid={!!form.formState.errors.name} />
+          <Input id="property-name" maxLength={40} placeholder={t("properties.namePlaceholder")} {...form.register("name")} invalid={!!form.formState.errors.name} />
         </Field>
         <div className="surface-2 mt-5 rounded-xl p-3.5">
           <Switch label={t("properties.active")} description={t("properties.activeHint")} {...form.register("isActive")} />

@@ -1,51 +1,52 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { NetWorthGoal } from "@/api/types";
+import type { NetWorthPart, StandardGoal } from "@/api/types";
 import { Progress } from "@/components/ui/progress";
 import type { GoalInfo } from "@/domain/netWorth";
 import { fmtMoney, fmtNumber, fmtSigned, ymLabel } from "@/lib/format";
 import { PartIconTile } from "@/components/ui/part-icon-tile";
 import { cn } from "@/lib/utils";
 
+const tones = {
+  pos: "bg-[color-mix(in_srgb,var(--pos)_13%,transparent)] text-pos",
+  warn: "bg-[color-mix(in_srgb,var(--warn)_15%,transparent)] text-warn",
+  neg: "bg-[color-mix(in_srgb,var(--neg)_13%,transparent)] text-neg",
+};
+
+export function StatusPill({ tone, children }: { tone: keyof typeof tones; children: ReactNode }) {
+  return <span className={cn("shrink-0 rounded-full px-2.5 py-[3px] text-[11.5px] font-semibold whitespace-nowrap", tones[tone])}>{children}</span>;
+}
+
 export function GoalStatus({ info }: { info: GoalInfo }) {
   const { t } = useTranslation();
   const reached = info.progress >= 1;
   const tone = reached || info.onTrack ? "pos" : info.overdue ? "neg" : "warn";
   const label = reached ? t("goals.reached") : info.overdue ? t("goals.overdue") : info.onTrack ? t("goals.onTrack") : t("goals.attention");
-  return (
-    <span
-      className={cn(
-        "shrink-0 rounded-full px-2.5 py-[3px] text-[11.5px] font-semibold whitespace-nowrap",
-        tone === "pos" && "bg-[color-mix(in_srgb,var(--pos)_13%,transparent)] text-pos",
-        tone === "warn" && "bg-[color-mix(in_srgb,var(--warn)_15%,transparent)] text-warn",
-        tone === "neg" && "bg-[color-mix(in_srgb,var(--neg)_13%,transparent)] text-neg",
-      )}
-    >
-      {label}
-    </span>
-  );
+  return <StatusPill tone={tone}>{label}</StatusPill>;
 }
 
-export function GoalCard({
-  goal,
-  info,
-  currency,
-  actions,
-  onClick,
-  className,
-  partColor,
-}: {
-  goal: NetWorthGoal;
-  info: GoalInfo;
+export interface GoalFrameProps {
   currency: string;
   /** Account colors (NetWorthModel.partColor); accounts are shown with their icons. */
   partColor?: Record<string, string>;
   actions?: ReactNode;
   onClick?: () => void;
   className?: string;
-}) {
-  const { t } = useTranslation();
-  const color = info.onTrack || info.progress >= 1 ? "var(--pos)" : "var(--warn)";
+}
+
+/** Card box with the goal's name, accounts and status, shared by standard and FIRE goals. */
+export function GoalFrame({
+  name,
+  parts,
+  note,
+  status,
+  currency,
+  partColor,
+  actions,
+  onClick,
+  className,
+  children,
+}: GoalFrameProps & { name: string; parts: NetWorthPart[]; note?: ReactNode; status: ReactNode; children: ReactNode }) {
   return (
     <div
       className={cn("surface-2 rounded-[14px] p-3.5", onClick && "cursor-pointer transition hover:border-border-strong", className)}
@@ -56,22 +57,62 @@ export function GoalCard({
     >
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0">
-          <div className="truncate font-semibold">{goal.name}</div>
+          <div className="truncate font-semibold">{name}</div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-faint">
-            {info.parts.map((p) => (
+            {parts.map((p) => (
               <span key={p.id} className="inline-flex min-w-0 items-center gap-1.5">
                 <PartIconTile part={p} color={partColor?.[p.id] ?? "var(--muted)"} currency={currency} size="xs" />
                 <span className="truncate">{p.name}</span>
               </span>
             ))}
-            {goal.returnRate ? <span>{t("goals.assumedReturnShort", { rate: fmtNumber(goal.returnRate, goal.returnRate % 1 ? 2 : 0) })}</span> : null}
+            {note}
           </div>
         </div>
         <div className="flex items-center gap-1">
-          <GoalStatus info={info} />
+          {status}
           {actions}
         </div>
       </div>
+      {children}
+    </div>
+  );
+}
+
+function FinishAtPace({ info }: { info: GoalInfo }) {
+  const { t } = useTranslation();
+  const diff = info.finishYm === null ? 0 : info.deadlineYm - info.finishYm;
+  return (
+    <div className="mt-3 border-t border-border pt-2.5 text-[12.5px]" title={t("goals.finishHint")} data-cy="finishAtPace">
+      <span className="text-muted">{t("goals.finishAtPace")}: </span>
+      {info.history.length < 2 ? (
+        <span className="text-faint">{t("goals.finishNeedsData")}</span>
+      ) : info.finishYm === null ? (
+        <span className="font-semibold text-warn">{t("goals.finishNever")}</span>
+      ) : (
+        <>
+          <span className="font-semibold">{ymLabel(info.finishYm)}</span>
+          <span className={diff < 0 ? "text-warn" : "text-pos"}>
+            {" · "}
+            {diff > 0 ? t("goals.finishEarly", { count: diff }) : diff < 0 ? t("goals.finishLate", { count: -diff }) : t("goals.finishOnTime")}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function GoalCard({ goal, info, currency, ...frame }: GoalFrameProps & { goal: StandardGoal; info: GoalInfo }) {
+  const { t } = useTranslation();
+  const color = info.onTrack || info.progress >= 1 ? "var(--pos)" : "var(--warn)";
+  return (
+    <GoalFrame
+      {...frame}
+      currency={currency}
+      name={goal.name}
+      parts={info.parts}
+      note={goal.returnRate ? <span>{t("goals.assumedReturnShort", { rate: fmtNumber(goal.returnRate, goal.returnRate % 1 ? 2 : 0) })}</span> : null}
+      status={<GoalStatus info={info} />}
+    >
       <Progress value={info.progress} color={color} className="mt-3" />
       <div className="mt-1.5 flex justify-between gap-2 text-[12px] text-muted">
         <span className="num">{fmtMoney(info.current, currency)}</span>
@@ -95,8 +136,14 @@ export function GoalCard({
           <div className="num mt-0.5 font-semibold" style={{ color }}>
             {fmtSigned(info.pace, currency)}
           </div>
+          {goal.returnRate !== 0 && info.history.length > 1 && (
+            <div className="mt-0.5 text-[11.5px] text-faint" title={t("goals.paceDepositsHint", { rate: fmtNumber(goal.returnRate, goal.returnRate % 1 ? 2 : 0) })}>
+              {t("goals.paceDeposits", { amount: fmtSigned(info.deposits, currency) })}
+            </div>
+          )}
         </div>
       </div>
-    </div>
+      {info.progress < 1 && <FinishAtPace info={info} />}
+    </GoalFrame>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NetWorthDto } from "@/api/types";
+import type { NetWorthDto, StandardGoal } from "@/api/types";
 import { netWorthMock } from "@/api/demo/NetWorthMock";
 import { buildNetWorth, debtRatio, dueEntryYm, goalInfo, lastChanges, monthlyPace, requiredMonthly, suggestedEntryYm, yearsSummary } from "./netWorth";
 import { ymOf } from "@/lib/months";
@@ -84,11 +84,74 @@ describe("goals", () => {
   });
 
   it("measures repayment goals against the historical peak", () => {
-    const goal = dto.goals.find((g) => g.value === 0)!;
+    const goal = dto.goals.find((g): g is StandardGoal => !g.fire && g.value === 0)!;
     const info = goalInfo(model, goal, new Date(2026, 11, 19));
     const peak = Math.max(...info.history.map((h) => h.value));
     expect(info.progress).toBeCloseTo((peak - info.current) / peak, 6);
     expect(info.monthly).toBeLessThan(0);
+  });
+
+  describe("finish date at the current pace", () => {
+    // 1000 a month: 10 000 in January 2025 up to 22 000 in January 2026.
+    const growing = (type: "asset" | "liability") => buildNetWorth({
+      parts: [{ id: "a", name: "A", type, isVisible: true, order: 1, currency: "PLN" }],
+      entries: Array.from({ length: 13 }, (_, i) => ({ id: String(i), date: `${2025 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}-01`, partValues: { a: 10_000 + i * 1000 }, exchangeRateDate: "2025-01-01T00:00:00" })),
+      goals: [],
+      rates: [],
+    });
+    const info = (value: number, deadline: string, returnRate = 0, type: "asset" | "liability" = "asset") =>
+      goalInfo(growing(type), { parts: ["a"], deadline, value, returnRate }, new Date(2026, 0, 15));
+
+    it("compares the projected month with the deadline", () => {
+      expect(info(32_000, "2026-11-01")).toMatchObject({ pace: 1000, finishYm: ymOf("2026-11-01"), onTrack: true });
+      expect(info(32_001, "2026-11-01")).toMatchObject({ finishYm: ymOf("2026-12-01"), onTrack: false });
+    });
+
+    it("splits the pace into the assumed return and deposits, and compounds the return", () => {
+      const i = info(142_000, "2035-01-01", 9);
+      expect(i.pace).toBe(1000);
+      expect(i.deposits).toBeCloseTo(884.5, 0);
+      expect(i).toMatchObject({ finishYm: ymOf("2032-12-01"), onTrack: true });
+    });
+
+    it("is on track when the deposits exceed the required amount of a long investment goal", () => {
+      const m = buildNetWorth({
+        parts: [{ id: "a", name: "A", type: "asset", isVisible: true, order: 1, currency: "PLN" }],
+        entries: [["2025-12-01", 300_000 - 12 * 5000], ["2026-12-01", 300_000]].map(([date, a]) => ({ id: String(date), date: String(date), partValues: { a: Number(a) }, exchangeRateDate: "2025-12-01T00:00:00" })),
+        goals: [],
+        rates: [],
+      });
+      const i = goalInfo(m, { parts: ["a"], deadline: "2050-01-01", value: 4_000_000, returnRate: 8 }, new Date(2026, 11, 28));
+      expect(i.deposits).toBeGreaterThan(i.monthly);
+      expect(i).toMatchObject({ onTrack: true, finishYm: ymOf("2048-11-01") });
+    });
+
+    it("has no date when the value moves away from the goal or would take over 100 years", () => {
+      expect(info(5_000, "2030-01-01", 0, "liability").finishYm).toBeNull();
+      expect(info(10_000_000, "2099-01-01").finishYm).toBeNull();
+    });
+  });
+
+  it("marks goals as reached once the value passes the target", () => {
+    const part = (id: string, type: "asset" | "liability") => ({ id, name: id, type, isVisible: true, order: 1, currency: "PLN" });
+    const m = buildNetWorth({
+      parts: [part("savings", "asset"), part("loan", "liability")],
+      entries: [
+        { id: "1", date: "2025-12-01", partValues: { savings: 90_000, loan: 80_000 }, exchangeRateDate: "2025-12-01T00:00:00" },
+        { id: "2", date: "2026-01-01", partValues: { savings: 120_000, loan: 40_000 }, exchangeRateDate: "2025-12-01T00:00:00" },
+      ],
+      goals: [],
+      rates: [],
+    });
+    const info = (parts: string[], value: number) => goalInfo(m, { parts, deadline: "2030-01-01", value, returnRate: 5 }, new Date(2026, 0, 15));
+    const reached = { progress: 1, onTrack: true, monthly: 0 };
+
+    expect(info(["savings"], 100_000)).toMatchObject(reached);
+    expect(info(["savings"], 120_000)).toMatchObject(reached);
+    expect(info(["savings", "loan"], 70_000)).toMatchObject(reached);
+    expect(info(["loan"], 50_000)).toMatchObject(reached);
+    expect(info(["savings"], 240_000).progress).toBeCloseTo(0.5, 6);
+    expect(info(["loan"], 0).progress).toBeCloseTo(0.5, 6);
   });
 
   it("flags overdue goals and clamps months", () => {

@@ -1,7 +1,7 @@
-import { History, Target } from "lucide-react";
+import { Gauge, History, Target } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { NetWorthGoal } from "@/api/types";
+import type { StandardGoal } from "@/api/types";
 import { EChart } from "@/components/charts/EChart";
 import { iconAxisTooltip, iconLegend } from "@/components/charts/chartIcons";
 import { baseOption, gradient, valueAxis } from "@/components/charts/options";
@@ -10,26 +10,38 @@ import { fmtMoney, ymLabel } from "@/lib/format";
 import { currentYm, ymOf, ymToIsoDate } from "@/lib/months";
 import { useChartTokens } from "@/lib/theme";
 
-export function GoalChart({ goal, info, lastYm, currency }: { goal: NetWorthGoal; info: GoalInfo; lastYm?: number; currency: string }) {
+/** The pace line is cut after this many months (or twice the time to the deadline), so a slow pace does not squeeze the chart. */
+const MIN_PACE_MONTHS = 120;
+
+export function GoalChart({ goal, info, lastYm, currency }: { goal: StandardGoal; info: GoalInfo; lastYm?: number; currency: string }) {
   const { t } = useTranslation();
   const tk = useChartTokens();
   const option = useMemo(() => {
     const history = info.history.map((h) => [ymToIsoDate(h.ym), +h.value.toFixed(2)]);
     const now = currentYm();
-    const plan: [string, number][] = [];
-    if (!info.overdue && lastYm !== undefined) {
+    const project = (monthly: number, months: number) => {
+      const points: [string, number][] = [];
+      if (lastYm === undefined) return points;
       const i = goal.returnRate / 1200;
       let v = info.current;
-      plan.push([ymToIsoDate(lastYm), +v.toFixed(2)]);
-      if (now > lastYm) plan.push([ymToIsoDate(now), +v.toFixed(2)]);
-      for (let k = 1; k <= info.months; k++) {
-        v = v * (1 + i) + info.monthly;
-        if (k % 3 === 0 || k === info.months) plan.push([ymToIsoDate(now + k), +v.toFixed(2)]);
+      points.push([ymToIsoDate(lastYm), +v.toFixed(2)]);
+      if (now > lastYm) points.push([ymToIsoDate(now), +v.toFixed(2)]);
+      for (let k = 1; k <= months; k++) {
+        v = v * (1 + i) + monthly;
+        if (k % 3 === 0 || k === months) points.push([ymToIsoDate(now + k), +v.toFixed(2)]);
       }
-    }
+      return points;
+    };
+    const plan = info.overdue ? [] : project(info.monthly, info.months);
+    const paceLimit = Math.max(MIN_PACE_MONTHS, info.months * 2);
+    const finishMonths = info.finishYm === null ? Infinity : info.finishYm - now;
+    const pace = info.progress < 1 && info.history.length > 1 ? project(info.deposits, Math.min(finishMonths, paceLimit)) : [];
+    // The last deposit usually overshoots the target a little.
+    if (pace.length && finishMonths <= paceLimit) pace[pace.length - 1][1] = goal.value;
     const icons = [
       { name: t("goals.history"), Icon: History, color: tk.accent },
       { name: t("goals.plan"), Icon: Target, color: tk.pos },
+      ...(pace.length ? [{ name: t("goals.currentPace"), Icon: Gauge, color: tk.warn }] : []),
     ];
     return {
       ...baseOption(tk, currency),
@@ -56,6 +68,9 @@ export function GoalChart({ goal, info, lastYm, currency }: { goal: NetWorthGoal
           itemStyle: { color: tk.pos },
           markLine: { symbol: "none", silent: true, lineStyle: { color: tk.faint, type: "dotted" }, label: { color: tk.muted, formatter: t("goals.target"), position: "insideEndTop" }, data: [{ yAxis: goal.value }] },
         },
+        ...(pace.length
+          ? [{ name: t("goals.currentPace"), type: "line", smooth: 0.2, showSymbol: false, data: pace, lineStyle: { width: 2, type: [6, 5], color: tk.warn }, itemStyle: { color: tk.warn } }]
+          : []),
       ],
     };
   }, [goal, info, lastYm, tk, t, currency]);

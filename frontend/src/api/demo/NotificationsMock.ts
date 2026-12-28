@@ -5,7 +5,7 @@ export const notificationsMock = [
     message: "Podaj aktualne wartości Twojego majątku",
     url: "/networth/data",
     isRead: false,
-    date: "2022-02-01T00:00:00",
+    date: "2026-12-01T00:00:00",
   },
   {
     id: "8a3db974-00cd-4738-8b76-ad0810b3f6cd",
@@ -13,6 +13,6 @@ export const notificationsMock = [
     message: "dnia miesiąca w godzinach 21:00-21:15",
     url: null,
     isRead: true,
-    date: "2022-02-01T00:00:00",
+    date: "2026-12-01T00:00:00",
   },
 ];

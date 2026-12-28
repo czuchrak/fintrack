@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
+using Fintrack.App.Features.NetWorth.Models;
 using Fintrack.Database.Entities;
 using Fintrack.IntegrationTests.Infrastructure;
 using FluentAssertions;
@@ -130,6 +131,74 @@ public class NetWorthGoalControllerTests(DatabaseFixture database) : ApiTestBase
         })).ShouldBeValidationProblemAsync("Id");
 
         (await GoalAsync(_foreignGoal)).Name.Should().Be("Foreign goal");
+    }
+
+    private object FireGoal(object fire, Guid? id = null)
+    {
+        return new { id, name = "FIRE", returnRate = 5, parts = new[] { _stocks }, fire };
+    }
+
+    [Fact]
+    public async Task FireGoal_IsCreatedReadAndUpdated()
+    {
+        await (await User.PostAsJsonAsync(Url, FireGoal(new
+        {
+            monthlyNeed = 10_000, monthlyDeposit = 4_710, withdrawalRate = 3.5m, leanPercent = 70, fatPercent = 150,
+            partTimeIncome = 4_000, partTimeUntilYear = 2055, retirementYear = 2053, mainTarget = "classic"
+        }))).ShouldHaveStatusAsync(HttpStatusCode.OK);
+
+        var goals = (await GetAsync<NetWorthModel>(User, "api/networth")).Goals.ToList();
+        goals.Single(x => x.Id == _goal).Fire.Should().BeNull();
+        var created = goals.Single(x => x.Name == "FIRE");
+        created.Deadline.Should().BeNull();
+        created.Fire.Should().BeEquivalentTo(new NetWorthGoalFireModel
+        {
+            MonthlyNeed = 10_000, MonthlyDeposit = 4_710, WithdrawalRate = 3.5m, LeanPercent = 70, FatPercent = 150,
+            PartTimeIncome = 4_000, PartTimeUntilYear = 2055, RetirementYear = 2053, MainTarget = "classic"
+        });
+
+        await (await User.PutAsJsonAsync(Url, FireGoal(new
+        {
+            monthlyNeed = 8_000, monthlyDeposit = 0, lastsUntilYear = 2085, retirementReturnRate = 2,
+            leanPercent = 60, fatPercent = 200, mainTarget = "fat"
+        }, created.Id))).ShouldHaveStatusAsync(HttpStatusCode.OK);
+
+        var updated = (await GetAsync<NetWorthModel>(User, "api/networth")).Goals.Single(x => x.Name == "FIRE");
+        updated.Fire.Should().BeEquivalentTo(new NetWorthGoalFireModel
+        {
+            MonthlyNeed = 8_000, MonthlyDeposit = 0, LastsUntilYear = 2085, RetirementReturnRate = 2,
+            LeanPercent = 60, FatPercent = 200, MainTarget = "fat"
+        });
+    }
+
+    [Theory]
+    [InlineData(0, 3.5, null, null, "classic", "Fire.MonthlyNeed")]
+    [InlineData(1000, null, null, null, "classic", "Fire.WithdrawalRate")]
+    [InlineData(1000, 0.0, null, null, "classic", "Fire.WithdrawalRate")]
+    [InlineData(1000, 3.5, 2085, null, "classic", "Fire.WithdrawalRate")]
+    [InlineData(1000, null, 2085, null, "classic", "Fire.RetirementReturnRate")]
+    [InlineData(1000, 3.5, null, 4000, "classic", "Fire.PartTimeUntilYear")]
+    [InlineData(1000, 3.5, null, null, "barista", "Fire.PartTimeIncome")]
+    [InlineData(1000, 3.5, null, null, "coast", "Fire.RetirementYear")]
+    [InlineData(1000, 3.5, null, null, "other", "Fire.MainTarget")]
+    public async Task Post_RejectsInvalidFireGoal(int monthlyNeed, double? withdrawalRate, int? lastsUntilYear,
+        int? partTimeIncome, string mainTarget, string property)
+    {
+        var response = await User.PostAsJsonAsync(Url, FireGoal(new
+        {
+            monthlyNeed, withdrawalRate, lastsUntilYear, partTimeIncome, mainTarget, leanPercent = 70, fatPercent = 150
+        }));
+
+        await response.ShouldBeValidationProblemAsync(property);
+    }
+
+    [Fact]
+    public async Task Post_RequiresDeadline_ForStandardGoal()
+    {
+        await (await User.PostAsJsonAsync(Url, new
+        {
+            name = "Goal", value = 1, returnRate = 1, parts = new[] { _cash }
+        })).ShouldBeValidationProblemAsync("Deadline");
     }
 
     [Fact]

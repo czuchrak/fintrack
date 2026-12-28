@@ -51,8 +51,45 @@ public sealed class NetWorthGoalModelValidator : AbstractValidator<NetWorthGoalM
         if (isUpdate) RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Name).NotEmpty().MaximumLength(40);
         RuleFor(x => x.Parts).NotEmpty();
-        RuleFor(x => x.Deadline).NotEmpty();
+        RuleFor(x => x.Deadline).NotEmpty().When(x => x.Fire == null);
         RuleFor(x => x.Value).InclusiveBetween(0, 10_000_000);
         RuleFor(x => x.ReturnRate).InclusiveBetween(-100, 99.99m);
+        RuleFor(x => x.Fire).SetValidator(new NetWorthGoalFireModelValidator()).When(x => x.Fire != null);
+    }
+}
+
+public sealed class NetWorthGoalFireModelValidator : AbstractValidator<NetWorthGoalFireModel>
+{
+    public static readonly string[] Targets = ["lean", "classic", "fat", "barista", "coast"];
+
+    private const decimal MaxMonthly = 1_000_000;
+    private const int MinYear = 2000;
+    private const int MaxYear = 2200;
+
+    public NetWorthGoalFireModelValidator()
+    {
+        RuleFor(x => x.MonthlyNeed).GreaterThan(0).LessThanOrEqualTo(MaxMonthly);
+        RuleFor(x => x.MonthlyDeposit).InclusiveBetween(0, MaxMonthly);
+        RuleFor(x => x.LeanPercent).InclusiveBetween(1, 100);
+        RuleFor(x => x.FatPercent).InclusiveBetween(100, 1000);
+
+        RuleFor(x => x.WithdrawalRate).NotNull().InclusiveBetween(0.1m, 100).When(x => x.LastsUntilYear == null);
+        RuleFor(x => x.WithdrawalRate).Null().When(x => x.LastsUntilYear != null);
+        RuleFor(x => x.LastsUntilYear).InclusiveBetween(MinYear, MaxYear);
+        RuleFor(x => x.RetirementReturnRate).NotNull().InclusiveBetween(-99, 99.99m)
+            .When(x => x.LastsUntilYear != null);
+
+        RuleFor(x => x.PartTimeIncome).NotNull().When(x => x.PartTimeUntilYear != null || x.MainTarget == "barista");
+        RuleFor(x => x.PartTimeIncome).GreaterThan(0).LessThanOrEqualTo(MaxMonthly);
+        RuleFor(x => x.PartTimeUntilYear).NotNull().When(x => x.PartTimeIncome != null);
+        RuleFor(x => x.PartTimeUntilYear).InclusiveBetween(MinYear, MaxYear);
+
+        RuleFor(x => x.RetirementYear).NotNull().When(x => x.MainTarget == "coast");
+        RuleFor(x => x.RetirementYear).InclusiveBetween(MinYear, MaxYear);
+        RuleFor(x => x.RetirementYear).LessThan(x => x.LastsUntilYear)
+            .When(x => x.RetirementYear != null && x.LastsUntilYear != null);
+
+        RuleFor(x => x.MainTarget).NotEmpty().Must(x => Targets.Contains(x))
+            .WithMessage("Main target must be one of: " + string.Join(", ", Targets) + ".");
     }
 }

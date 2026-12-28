@@ -30,7 +30,7 @@
 ## About
 
 Fintrack.app is a web application that allows you to track changes in your net worth. Add assets and liabilities,
-provide their current value regularly, set financial goals and view statistics and charts.
+provide their current value regularly, set financial goals, plan early retirement (FIRE) and view statistics and charts.
 
 ## Demo
 
@@ -38,7 +38,7 @@ See demo <a href="https://fintrack.app/demo" target="_blank">here</a>.
 
 ## Tech Stack
 
-**Client:** React, Redux, Vite
+**Client:** React, TypeScript, TanStack Query, Tailwind CSS, Vite
 
 **Server:** .NET 11
 

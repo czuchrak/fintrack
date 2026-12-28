@@ -16,9 +16,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-border bg-[color-mix(in_srgb,var(--bg)_72%,transparent)] backdrop-blur-[18px]">
-        <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-2 px-4 py-3 max-sm:gap-1 sm:px-6">
           <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Fintrack.app">
-            <Logo />
+            <Logo className="max-[359px]:[&>span:last-child]:hidden" />
           </Link>
           <div className="flex-1" />
           <Button size="sm" variant="ghost" asChild className="max-sm:hidden">
@@ -37,12 +37,13 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <Button size="sm" asChild className="max-sm:hidden">
             <a href={env.demoUrl}>{t("home.demo")}</a>
           </Button>
-          <Button size="sm" variant="primary" asChild>
+          {/* Fixed width: the label changes once the session is known and must not move the header. */}
+          <Button size="sm" variant="primary" asChild className="w-24 shrink-0">
             {status === "signedIn" ? <Link to="/networth/dashboard">{t("home.openApp")}</Link> : <Link to="/login">{t("auth.loginAction")}</Link>}
           </Button>
         </div>
       </header>
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 overflow-x-clip">{children}</main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-3 px-4 py-6 text-[13px] text-muted sm:flex-row sm:px-6">
           <span>© 2021–{new Date().getFullYear()} Fintrack.app</span>

@@ -211,9 +211,10 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
         {
             UserId = userId,
             Name = model.Name,
-            Value = model.Value,
+            Value = model.Fire == null ? model.Value : 0,
             ReturnRate = model.ReturnRate,
-            Deadline = model.Deadline.Date,
+            Deadline = model.Fire == null ? model.Deadline?.Date : null,
+            Fire = CreateFire(model.Fire),
             GoalParts = model.Parts
                 .Distinct()
                 .Select(x => new NetWorthGoalPart { NetWorthPartId = x })
@@ -235,9 +236,10 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
                    ?? throw new NotFoundException("Net worth goal not found.");
 
         goal.Name = model.Name;
-        goal.Deadline = model.Deadline.Date;
-        goal.Value = model.Value;
+        goal.Deadline = model.Fire == null ? model.Deadline?.Date : null;
+        goal.Value = model.Fire == null ? model.Value : 0;
         goal.ReturnRate = model.ReturnRate;
+        goal.Fire = CreateFire(model.Fire);
         goal.GoalParts = model.Parts
             .Distinct()
             .Select(x => new NetWorthGoalPart { NetWorthPartId = x })
@@ -254,6 +256,26 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
 
         context.Remove(goal);
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private static NetWorthGoalFire CreateFire(NetWorthGoalFireModel model)
+    {
+        return model == null
+            ? null
+            : new NetWorthGoalFire
+            {
+                MonthlyNeed = model.MonthlyNeed,
+                MonthlyDeposit = model.MonthlyDeposit,
+                WithdrawalRate = model.WithdrawalRate,
+                LastsUntilYear = model.LastsUntilYear,
+                RetirementReturnRate = model.RetirementReturnRate,
+                LeanPercent = model.LeanPercent,
+                FatPercent = model.FatPercent,
+                PartTimeIncome = model.PartTimeIncome,
+                PartTimeUntilYear = model.PartTimeUntilYear,
+                RetirementYear = model.RetirementYear,
+                MainTarget = model.MainTarget
+            };
     }
 
     private async Task<List<NetWorthEntryPart>> CreateEntryParts(string userId,
@@ -314,7 +336,23 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
                 Deadline = x.Deadline,
                 Parts = x.GoalParts.Select(y => y.NetWorthPartId),
                 Value = x.Value,
-                ReturnRate = x.ReturnRate
+                ReturnRate = x.ReturnRate,
+                Fire = x.Fire == null
+                    ? null
+                    : new NetWorthGoalFireModel
+                    {
+                        MonthlyNeed = x.Fire.MonthlyNeed,
+                        MonthlyDeposit = x.Fire.MonthlyDeposit,
+                        WithdrawalRate = x.Fire.WithdrawalRate,
+                        LastsUntilYear = x.Fire.LastsUntilYear,
+                        RetirementReturnRate = x.Fire.RetirementReturnRate,
+                        LeanPercent = x.Fire.LeanPercent,
+                        FatPercent = x.Fire.FatPercent,
+                        PartTimeIncome = x.Fire.PartTimeIncome,
+                        PartTimeUntilYear = x.Fire.PartTimeUntilYear,
+                        RetirementYear = x.Fire.RetirementYear,
+                        MainTarget = x.Fire.MainTarget
+                    }
             })
             .OrderBy(x => x.Deadline)
             .ToListAsync(cancellationToken);
@@ -346,7 +384,8 @@ public class NetWorthService(DatabaseContext context) : INetWorthService
     private async Task<IList<ExchangeRateModel>> GetExchangeRates(IEnumerable<NetWorthPartModel> parts,
         IEnumerable<NetWorthEntryModel> entries, CancellationToken cancellationToken)
     {
-        var currencies = parts.Select(x => x.Currency).Distinct().ToList();
+        // USD is always included: the dashboard shows the way to the first million dollars.
+        var currencies = parts.Select(x => x.Currency).Append("USD").Distinct().ToList();
         var exchangeDates = entries.Select(x => x.ExchangeRateDate).Distinct().ToList();
 
         return await context.ExchangeRates

@@ -11,7 +11,8 @@ public class NetWorthGoal : BaseEntity
 
     public virtual ICollection<NetWorthGoalPart> GoalParts { get; set; }
 
-    [Required] public DateTime Deadline { get; set; }
+    /// <summary>Null for FIRE goals, whose date is calculated.</summary>
+    public DateTime? Deadline { get; set; }
 
     [Required]
     [Column(TypeName = "decimal(18,2)")]
@@ -20,6 +21,9 @@ public class NetWorthGoal : BaseEntity
     [Required]
     [Column(TypeName = "decimal(18,2)")]
     public decimal ReturnRate { get; set; }
+
+    /// <summary>Set only for FIRE goals.</summary>
+    public NetWorthGoalFire Fire { get; set; }
 
     public virtual User User { get; set; }
 }

@@ -86,6 +86,79 @@ describe("Net worth goals", () => {
     goals(user).its("0").should("include", { name: "Early retirement", value: 2_000_000 });
   });
 
+  it("creates, shows and edits a FIRE goal", () => {
+    cy.intercept("POST", "/api/networthgoal").as("create");
+    cy.intercept("PUT", "/api/networthgoal").as("update");
+    cy.login(user);
+    cy.visit("/networth/goals");
+
+    cy.byCy("addGoal").first().click();
+    cy.get("[data-cy=sheet] [data-value=fire]").click();
+    cy.byCy("fireGuide").click();
+    cy.byCy("fireGuideContent").should("contain", pl.fire.guide.title).and("contain", pl.fire.descriptions.barista);
+    cy.byCy("fireGuide").click();
+    cy.byCy("fireGuideContent").should("not.exist");
+    cy.byCy("save").click();
+    cy.contains("[data-cy=sheet] [role=alert]", pl.validation.required).should("be.visible");
+    cy.get("@create.all").should("have.length", 0);
+
+    cy.get("#fire-name").type("Freedom");
+    partCheckbox("Savings").check();
+    cy.get("#fire-need").type("10000");
+    cy.get("#fire-deposit").type("5000");
+    cy.byCy("firePreview").scrollIntoView().should("be.visible");
+    cy.get("#fire-mainTarget").select("barista");
+    cy.byCy("save").click();
+    cy.contains("[data-cy=sheet] [role=alert]", pl.validation.required).should("be.visible");
+    cy.get("#fire-mainTarget").select("classic");
+    cy.byCy("save").click();
+    cy.wait("@create").then(({ request, response }) => {
+      expect(response?.statusCode).to.eq(200);
+      expect(request.body.fire).to.include({ monthlyNeed: 10_000, monthlyDeposit: 5000, withdrawalRate: 3.5, lastsUntilYear: null, partTimeIncome: null, mainTarget: "classic" });
+    });
+    cy.byCy("sheet").should("not.exist");
+
+    cy.contains("[data-cy=goalCard]", "Freedom").find("[data-cy=fireYear]").should("contain", pl.fire.when.classic).click();
+    cy.byCy("fire-coast").scrollIntoView().should("contain", pl.fire.addRetirementYear);
+    cy.byCy("fireTable").scrollIntoView().should("contain", pl.fire.targets.classic).and("not.contain", pl.fire.withdrawal);
+
+    cy.byCy("editFire").click();
+    cy.get("[data-cy=sheet] [data-value=year]").click();
+    cy.get("#fire-lastsUntilYear").type("2120");
+    cy.get("#fire-retirementYear").type("2070");
+    cy.get("#fire-partTimeIncome").type("9000");
+    cy.get("#fire-partTimeUntilYear").type("2105");
+    cy.byCy("save").click();
+    cy.wait("@update").then(({ request, response }) => {
+      expect(response?.statusCode).to.eq(200);
+      expect(request.body.fire).to.include({ withdrawalRate: null, lastsUntilYear: 2120, retirementReturnRate: 2, retirementYear: 2070 });
+    });
+    cy.byCy("sheet").should("not.exist");
+    cy.contains("[data-cy=goalCard]", "Freedom").find("[data-cy=fireToday]").click();
+    cy.byCy("fire-coast").scrollIntoView().should("not.contain", pl.fire.addRetirementYear);
+    cy.get("[data-cy=fire-coast] [data-cy=coastOutcome]").should("contain", "2070");
+    cy.get("[data-cy=fire-barista] [data-cy=baristaOutcome]").should("contain", "2105").find("[data-cy=baristaTradeOff]").should("contain", "Classic");
+    cy.byCy("fireTable").scrollIntoView().should("contain", pl.fire.withdrawal).and("contain", pl.fire.baristaRetirement).and("contain", pl.fire.coastRetirement).and("contain", pl.fire.coastCapital);
+  });
+
+  it("shows a goal whose value passed the target as reached", () => {
+    cy.api(user, "POST", "networthgoal", { id: null, name: "Emergency fund", parts: [id("Savings")], deadline: "2040-01-01T00:00:00", value: 8000, returnRate: 0 });
+    cy.login(user);
+    cy.visit("/networth/goals");
+    cy.contains("[data-cy=goalCard]", "Emergency fund").should("contain", pl.goals.reached).and("contain", "100%");
+  });
+
+  it("opens the edit form without focusing a field", () => {
+    cy.api(user, "POST", "networthgoal", { id: null, name: "Holiday", parts: [id("Savings")], deadline: "2035-06-01T00:00:00", value: 20_000, returnRate: 0 });
+    cy.login(user);
+    cy.visit("/networth/goals");
+    cy.contains("[data-cy=goalCard]", "Holiday").rowAction("edit");
+    cy.focused().should("have.attr", "data-cy", "sheet");
+    cy.visit("/networth/parts");
+    cy.contains("[data-cy=partRow]", "Savings").rowAction("edit");
+    cy.focused().should("have.attr", "data-cy", "sheet");
+  });
+
   it("deletes a goal after confirmation", () => {
     cy.intercept("DELETE", "/api/networthgoal*").as("delete");
     cy.api(user, "POST", "networthgoal", { id: null, name: "Holiday", parts: [id("Savings")], deadline: "2035-06-01T00:00:00", value: 20_000, returnRate: 0 });

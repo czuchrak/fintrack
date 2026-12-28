@@ -4,22 +4,22 @@ import type {
   AdminNotification,
   AdminUser,
   ExchangeRate,
+  FireGoal,
   ImportResult,
   LogItem,
   NetWorthDto,
-  NetWorthGoal,
   NetWorthPart,
   Profile,
   PropertyCategory,
   PropertyDetails,
   PropertySummary,
   PropertyTransaction,
+  StandardGoal,
   Upsert,
 } from "./types";
-import { netWorthMock } from "./demo/NetWorthMock";
 import { notificationsMock } from "./demo/NotificationsMock";
 import { propertiesMock } from "./demo/PropertiesMock";
-import { propertyDetails as propertyDetailsMock } from "./demo/PropertyDetails";
+import { netWorthDemo, propertyDemo } from "./demo/recentData";
 
 const demo = env.demo;
 const clone = <T>(v: T): T => structuredClone(v);
@@ -38,11 +38,11 @@ const demoProfile: Profile = {
 
 /** The entry and goal endpoints take dates as plain strings so no timezone shift happens on the way. */
 export type EntryInput = { id?: string; date: string; partValues: Record<string, number> };
-export type GoalInput = Upsert<NetWorthGoal>;
+export type GoalInput = Upsert<StandardGoal> | Upsert<FireGoal>;
 export type TransactionInput = Upsert<PropertyTransaction>;
 
 export const netWorthApi = {
-  get: () => (demo ? Promise.resolve(clone(netWorthMock) as unknown as NetWorthDto) : http.get<NetWorthDto>("networth")),
+  get: () => (demo ? Promise.resolve(clone(netWorthDemo) as unknown as NetWorthDto) : http.get<NetWorthDto>("networth")),
   saveEntry: (m: EntryInput) => mutate(() => (m.id ? http.put("networthentry", m) : http.post("networthentry", { ...m, id: null }))),
   deleteEntry: (id: string) => mutate(() => http.delete("networthentry", { id })),
   savePart: (m: Upsert<NetWorthPart>) => mutate(() => (m.id ? http.put("networthpart", m) : http.post("networthpart", { ...m, id: null }))),
@@ -56,7 +56,7 @@ export const propertyApi = {
   list: () => (demo ? Promise.resolve(clone(propertiesMock) as PropertySummary[]) : http.get<PropertySummary[]>("property")),
   details: (id: string) => {
     if (!demo) return http.get<PropertyDetails>("property/details", { id });
-    const details = propertyDetailsMock(id);
+    const details = propertyDemo(id);
     return details ? Promise.resolve(clone(details) as unknown as PropertyDetails) : Promise.reject(new Error("not found"));
   },
   save: (m: Upsert<PropertySummary>) => mutate(() => (m.id ? http.put("property", m) : http.post("property", { ...m, id: null }))),

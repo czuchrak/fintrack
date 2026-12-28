@@ -39,6 +39,7 @@ const dynamicKeys = [
   ...[0, 1, 2].map((i) => `home.hero.points.${i}`),
   ...["logs", "notifications", "users", "categories", "rates"].flatMap((k) => [`admin.${k}.title`, `admin.${k}.description`]),
   ...["partsAdded", "entriesAdded", "propertiesAdded", "propertyTransactionsAdded"].map((k) => `settings.import.${k}`),
+  ...["coast", "lean", "barista", "classic", "fat"].flatMap((k) => [`fire.targets.${k}`, `fire.descriptions.${k}`, `fire.when.${k}`]),
   "auth.errors.invalid-email",
   "auth.errors.too-many-requests",
 ];

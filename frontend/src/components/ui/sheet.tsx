@@ -30,6 +30,11 @@ export function Sheet({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[6px] animate-fade" />
         <Dialog.Content
           data-cy="sheet"
+          onOpenAutoFocus={(e) => {
+            // Focusing a field would open the keyboard and zoom the page on phones.
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus();
+          }}
           className={cn(
             "fixed z-50 flex flex-col border-border-strong bg-panel-solid shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.5)] outline-none",
             "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[22px] border-t animate-[sheet-up_0.35s_var(--ease-out-soft)]",

@@ -18,14 +18,43 @@ export interface NetWorthEntryDto {
   exchangeRateDate: string;
 }
 
-export interface NetWorthGoal {
+interface GoalBase {
   id: string;
   parts: string[];
-  deadline: string;
-  value: number;
+  /** Yearly return in %; for FIRE goals above inflation. */
   returnRate: number;
   name: string;
 }
+
+export interface StandardGoal extends GoalBase {
+  deadline: string;
+  value: number;
+  fire?: null;
+}
+
+export type FireTarget = "coast" | "lean" | "barista" | "classic" | "fat";
+
+/** Amounts are monthly, in today's money. */
+export interface FirePlan {
+  monthlyNeed: number;
+  monthlyDeposit: number;
+  /** Yearly withdrawal in %; null when the capital should last until `lastsUntilYear`. */
+  withdrawalRate: number | null;
+  lastsUntilYear: number | null;
+  retirementReturnRate: number | null;
+  leanPercent: number;
+  fatPercent: number;
+  partTimeIncome: number | null;
+  partTimeUntilYear: number | null;
+  retirementYear: number | null;
+  mainTarget: FireTarget;
+}
+
+export interface FireGoal extends GoalBase {
+  fire: FirePlan;
+}
+
+export type NetWorthGoal = StandardGoal | FireGoal;
 
 export interface ExchangeRate {
   currency: string;

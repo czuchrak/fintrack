@@ -16,7 +16,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219210737_PartIconAndUserLanguage";
+    public override string LastMigrationId => "20261228174952_FireGoals";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -136,7 +136,7 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier")
                     .HasDefaultValueSql("NEWID()");
 
-                b.Property<DateTime>("Deadline")
+                b.Property<DateTime?>("Deadline")
                     .HasColumnType("datetime2");
 
                 b.Property<string>("Name")
@@ -452,6 +452,56 @@ partial class DatabaseContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.OwnsOne("Fintrack.Database.Entities.NetWorthGoalFire", "Fire", b1 =>
+                    {
+                        b1.Property<Guid>("NetWorthGoalId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("FatPercent")
+                            .HasColumnType("decimal(6,2)");
+
+                        b1.Property<int?>("LastsUntilYear")
+                            .HasColumnType("int");
+
+                        b1.Property<decimal>("LeanPercent")
+                            .HasColumnType("decimal(6,2)");
+
+                        b1.Property<string>("MainTarget")
+                            .IsRequired()
+                            .HasMaxLength(10)
+                            .HasColumnType("nvarchar(10)");
+
+                        b1.Property<decimal>("MonthlyDeposit")
+                            .HasColumnType("decimal(18,2)");
+
+                        b1.Property<decimal>("MonthlyNeed")
+                            .HasColumnType("decimal(18,2)");
+
+                        b1.Property<decimal?>("PartTimeIncome")
+                            .HasColumnType("decimal(18,2)");
+
+                        b1.Property<int?>("PartTimeUntilYear")
+                            .HasColumnType("int");
+
+                        b1.Property<decimal?>("RetirementReturnRate")
+                            .HasColumnType("decimal(5,2)");
+
+                        b1.Property<int?>("RetirementYear")
+                            .HasColumnType("int");
+
+                        b1.Property<decimal?>("WithdrawalRate")
+                            .HasColumnType("decimal(5,2)");
+
+                        b1.HasKey("NetWorthGoalId");
+
+                        b1.ToTable("NetWorthGoals", "dbo");
+
+                        b1.WithOwner()
+                            .HasForeignKey("NetWorthGoalId");
+                    });
+
+                b.Navigation("Fire");
 
                 b.Navigation("User");
             });

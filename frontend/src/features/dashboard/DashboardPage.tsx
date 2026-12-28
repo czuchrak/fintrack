@@ -1,9 +1,9 @@
 import {
-  CalendarCheck, CalendarDays, CalendarPlus, ChartColumn, ChevronRight, Gauge, Gem, Grid3x3, History,
-  Landmark, Layers, Mountain, PieChart, Rocket, Sparkles, Target, TrendingDown, TrendingUp, Trophy, Wallet, Waves, type LucideIcon,
+  CalendarDays, CalendarPlus, ChartColumn, ChevronRight, Gauge, Gem, Grid3x3, History, Landmark, Layers,
+  PieChart, Rocket, Target, Wallet, Waves, type LucideIcon,
 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useNetWorth, useProfile } from "@/api/hooks";
 import { useUi } from "@/components/layout/ui-context";
@@ -14,16 +14,18 @@ import { EmptyState, InlineEmpty } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { PageHeader } from "@/components/ui/page-header";
 import {
-  debtRatio, dueEntryYm, entryMonthsAgo, goalInfo, lastChanges, monthlyPace, yearAgoEntry, yearsSummary, type NetWorthModel,
+  debtRatio, dueEntryYm, entryMonthsAgo, lastChanges, monthlyPace, yearAgoEntry, yearsSummary, type NetWorthModel,
 } from "@/domain/netWorth";
+import { sortedGoals } from "@/domain/goals";
 import { fmtMoney, fmtNumber, fmtPct, fmtSigned, ymLabel, ymLong } from "@/lib/format";
 import { useCountUp } from "@/lib/useCountUp";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { cn } from "@/lib/utils";
 import { PageError, PageLoading } from "@/features/common/PageState";
 import { PartIconTile } from "@/components/ui/part-icon-tile";
-import { partIcon } from "@/components/ui/part-icons";
+import { FireCard } from "@/features/goals/FireCard";
 import { GoalCard } from "@/features/goals/GoalCard";
+import { InsightsCard } from "./InsightsCard";
 import { HistoryChart, MonthHeatmap, Sparkline, WaterfallChart, YearsChart } from "./charts";
 
 export default function DashboardPage() {
@@ -354,10 +356,7 @@ function AllocationSection({
 function GoalsCard({ model, currency }: { model: NetWorthModel; currency: string }) {
   const { t } = useTranslation();
   const now = useMemo(() => new Date(), []);
-  const goals = model.goals
-    .map((g) => ({ goal: g, info: goalInfo(model, g, now) }))
-    .filter((g) => !g.info.overdue)
-    .sort((a, b) => a.info.deadlineYm - b.info.deadlineYm);
+  const goals = sortedGoals(model, now).filter((g) => g.kind === "fire" || !g.info.overdue);
   return (
     <Card index={8} className="col-span-12 xl:col-span-7">
       <CardHeader
@@ -375,9 +374,13 @@ function GoalsCard({ model, currency }: { model: NetWorthModel; currency: string
       />
       {goals.length ? (
         <div className="flex flex-col gap-2.5">
-          {goals.slice(0, 3).map(({ goal, info }) => (
-            <GoalCard key={goal.id} goal={goal} info={info} currency={currency} partColor={model.partColor} />
-          ))}
+          {goals.slice(0, 3).map((g) =>
+            g.kind === "fire" ? (
+              <FireCard key={g.goal.id} goal={g.goal} info={g.info} currency={currency} partColor={model.partColor} />
+            ) : (
+              <GoalCard key={g.goal.id} goal={g.goal} info={g.info} currency={currency} partColor={model.partColor} />
+            ),
+          )}
         </div>
       ) : (
         <InlineEmpty icon={Target}>
@@ -387,100 +390,6 @@ function GoalsCard({ model, currency }: { model: NetWorthModel; currency: string
           </Link>
         </InlineEmpty>
       )}
-    </Card>
-  );
-}
-
-function InsightsCard({ model, currency }: { model: NetWorthModel; currency: string }) {
-  const { t } = useTranslation();
-  const last = model.last!;
-  const items: { icon: LucideIcon; color: string; node: ReactNode }[] = [];
-  const ref = yearAgoEntry(model);
-  const b = <b className="font-semibold text-text" />;
-
-  if (ref !== last) {
-    const change = last.net - ref.net;
-    items.push({
-      icon: change >= 0 ? TrendingUp : TrendingDown,
-      color: change >= 0 ? "var(--pos)" : "var(--neg)",
-      node: (
-        <Trans
-          i18nKey={change >= 0 ? "dashboard.insights.grew" : "dashboard.insights.fell"}
-          count={last.ym - ref.ym}
-          values={{ amount: fmtMoney(Math.abs(change), currency), pct: ref.net ? fmtPct(change / Math.abs(ref.net)) : "—" }}
-          components={{ b }}
-        />
-      ),
-    });
-  }
-  const record = model.entries.reduce((a, e) => (e.net > a.net ? e : a));
-  items.push(
-    record === last
-      ? { icon: Trophy, color: "var(--warn)", node: <Trans i18nKey="dashboard.insights.record" components={{ b }} /> }
-      : {
-          icon: Mountain,
-          color: "var(--warn)",
-          node: <Trans i18nKey="dashboard.insights.belowRecord" values={{ amount: fmtMoney(record.net - last.net, currency), month: ymLabel(record.ym) }} components={{ b }} />,
-        },
-  );
-  if (model.monthly.length > 1) {
-    const best = model.monthly.reduce((a, m) => (m.diff > a.diff ? m : a));
-    const worst = model.monthly.reduce((a, m) => (m.diff < a.diff ? m : a));
-    items.push({
-      icon: CalendarCheck,
-      color: "var(--accent)",
-      node: (
-        <Trans
-          i18nKey="dashboard.insights.bestWorst"
-          values={{ best: ymLong(best.ym), bestValue: fmtSigned(best.diff, currency), worst: ymLong(worst.ym), worstValue: fmtSigned(worst.diff, currency) }}
-          components={{ b }}
-        />
-      ),
-    });
-  }
-  if (ref !== last) {
-    const span = Math.max(1, last.ym - ref.ym);
-    const paid = model.parts
-      .filter((p) => p.type === "liability")
-      .map((p) => ({ p, d: (last.pv[p.id]?.base ?? 0) - (ref.pv[p.id]?.base ?? 0) }))
-      .sort((a, c) => a.d - c.d)[0];
-    if (paid && paid.d < 0)
-      items.push({
-        icon: partIcon(paid.p, currency),
-        color: model.partColor[paid.p.id],
-        node: (
-          <Trans
-            i18nKey="dashboard.insights.liabilityDown"
-            values={{ name: paid.p.name, amount: fmtMoney(-paid.d, currency), avg: fmtMoney(-paid.d / span, currency) }}
-            components={{ b }}
-          />
-        ),
-      });
-  }
-  for (const p of model.parts.filter((p) => p.currency !== currency && last.pv[p.id]?.value)) {
-    const v = last.pv[p.id];
-    items.push({
-      icon: partIcon(p, currency),
-      color: model.partColor[p.id],
-      node: (
-        <Trans
-          i18nKey="dashboard.insights.fx"
-          values={{ name: p.name, value: fmtMoney(v.value, p.currency), rate: fmtNumber(v.rate, 4), base: fmtMoney(v.base, currency) }}
-          components={{ b }}
-        />
-      ),
-    });
-  }
-
-  return (
-    <Card index={9} className="col-span-12 xl:col-span-5">
-      <CardHeader icon={Sparkles} title={t("dashboard.insightsTitle")} actions={<span className="text-[12px] text-faint">{t("dashboard.insightsSub")}</span>} />
-      {items.slice(0, 5).map(({ icon, color, node }, i) => (
-        <div key={i} className="flex gap-3 border-b border-dashed border-border py-3 last:border-0">
-          <IconTile icon={icon} color={color} className="size-8" />
-          <p className="m-0 leading-[1.45] text-muted">{node}</p>
-        </div>
-      ))}
     </Card>
   );
 }

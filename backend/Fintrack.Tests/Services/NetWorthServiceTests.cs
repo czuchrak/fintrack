@@ -86,6 +86,19 @@ public class NetWorthServiceTests : TestBase
     }
 
     [Fact]
+    public async Task GetAsync_ReturnsUsdRateWithoutUsdParts()
+    {
+        await InitializeAsync();
+        await using var context = CreateContext();
+        await context.NetWorthParts.Where(x => x.UserId == UserId).ForEachAsync(x => x.Currency = "PLN");
+        await context.SaveChangesAsync();
+
+        var result = await new NetWorthService(context).GetAsync(UserId);
+
+        result.Rates.Should().ContainSingle().Which.Currency.Should().Be("USD");
+    }
+
+    [Fact]
     public async Task GetAsync_ReturnsEmptyForNewUser()
     {
         await using var context = CreateContext();
